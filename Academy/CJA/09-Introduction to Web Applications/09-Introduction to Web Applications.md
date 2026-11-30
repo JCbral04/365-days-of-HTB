@@ -345,3 +345,37 @@ Conforme las apps se vuelven más avanzadas, usar JS puro para todo es ineficien
 - Los frameworks transpilan y minifican el código — leer el bundle requiere DevTools formateado, pero la lógica sigue ahí.
 - El archivo `<script src>` remoto es un recurso más para leer: ahí suele vivir lógica sensible que los devs olvidan que es pública.
 - Fingerprinting: saber si el objetivo usa React/Vue/Angular/jQuery (y qué versión) delata la stack del front end — otra señal para Wappalyzer.
+
+### Sensitive Data Exposure (7/17)
+
+Todos los componentes front end con los que interactuamos corren del lado del cliente. Por eso, si son atacados, no representan una amenaza directa al core back end de la aplicación y usualmente no llevan a daño permanente. Pero como se ejecutan client-side, **ponen al usuario final en peligro** de ser atacado y explotado si tienen vulnerabilidades. Y ojo: si una vulnerabilidad front end se usa contra usuarios admin, puede resultar en acceso no autorizado, acceso a datos sensibles, interrupción del servicio y más.
+
+Aunque la mayoría del pentesting web se concentra en el back end, es importante testear también el front end: a veces estas vulnerabilidades sirven para ganar acceso a funcionalidad sensible (ej. un admin panel), lo que puede llevar a comprometer el servidor entero.
+
+#### ¿Qué es Sensitive Data Exposure?
+
+Es la **disponibilidad de datos sensibles en texto claro para el usuario final**. Generalmente se encuentra en el source code de la página (el page source del front end — ojo: el HTML de la aplicación, NO el código back end que solo vive en el servidor).
+
+Cómo verlo:
+- Click derecho → **View Page Source** (o `ctrl + u`)
+- Si el developer deshabilitó el click derecho, no importa: `ctrl + u` igual funciona, o se ve vía proxy como **Burp Suite**
+
+#### ¿Qué se puede encontrar en el page source?
+
+- **Credenciales de login** (en comentarios de desarrolladores)
+- Hashes
+- Comentarios con **TODO** olvidados (ej. `&lt;!-- TODO: remove test credentials test:test --&gt;` — esas creds de test pueden seguir siendo válidas)
+- Links o directorios expuestos
+- Información de usuarios expuesta
+- Páginas de test, parámetros de debug, funcionalidad oculta
+
+Todo esto puede aprovecharse para avanzar dentro de la aplicación o incluso en su infraestructura de soporte (webserver, database server). Por eso, **una de las primeras cosas al evaluar una app web es revisar el page source** buscando "low-hanging fruit": credenciales expuestas o links ocultos.
+
+Existen herramientas automatizadas que escanean y analizan el page source para identificar paths, directorios y otra info sensible.
+
+#### Prevención
+
+- El source front end debería contener **solo el código necesario** para que la app funcione — sin código extra ni comentarios innecesarios.
+- Clasificar los tipos de datos y aplicar controles sobre qué se puede exponer client-side.
+- Los devs deberían revisar el código cliente para no dejar comentarios ni links ocultos.
+- Técnicas como **JS packing/obfuscation** reducen las chances de exponer datos sensibles vía JavaScript y pueden evitar que herramientas automatizadas los encuentren.
