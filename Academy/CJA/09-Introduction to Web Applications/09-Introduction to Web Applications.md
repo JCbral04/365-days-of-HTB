@@ -379,3 +379,43 @@ Existen herramientas automatizadas que escanean y analizan el page source para i
 - Clasificar los tipos de datos y aplicar controles sobre qué se puede exponer client-side.
 - Los devs deberían revisar el código cliente para no dejar comentarios ni links ocultos.
 - Técnicas como **JS packing/obfuscation** reducen las chances de exponer datos sensibles vía JavaScript y pueden evitar que herramientas automatizadas los encuentren.
+
+
+### HTML Injection (8/17)
+
+Otro aspecto importante de la seguridad del front end es **validar y sanitizar el input del usuario**. En muchos casos esa validación se hace en el back end, pero hay input que nunca llega al back end: se procesa y renderiza **completamente en el front end** (JavaScript del lado del cliente). Por eso es crítico validar y sanitizar en **ambos** lados.
+
+La **HTML injection** ocurre cuando input del usuario sin filtrar se muestra en la página. Puede pasar de dos formas:
+- El server **recupera código previamente enviado** (ej. un comentario de usuario guardado en la base de datos) y lo renderiza tal cual.
+- El front end **muestra directamente input sin filtrar** vía JavaScript.
+
+Cuando el usuario tiene control total de cómo se muestra su input, puede enviar código HTML y el browser lo renderiza como parte de la página. Eso incluye HTML malicioso, como:
+- **Un formulario de login externo**: se inyecta un form falso que engaña a usuarios para que "logueen", enviando sus credenciales a un server malicioso que las recolecta para otros ataques (phishing dentro de la página legítima).
+- **Web page defacing**: inyectar HTML nuevo para cambiar la apariencia de la página, insertar ads maliciosos o cambiarla por completo. Esto puede causar **daño reputacional severo** a la empresa que hostea la app.
+
+#### Ejemplo del módulo
+
+Página básica con un botón "Click to enter your name": al click, un `prompt()` pide el nombre y lo muestra como "Your name is ...". Mirando el page source, no hay **ninguna sanitización**: el input se concatena directo al DOM:
+
+```html
+<script>
+    function inputFunction() {
+        var input = prompt("Please enter your name", "");
+        if (input != null) {
+            document.getElementById("output").innerHTML = "Your name is " + input;
+        }
+    }
+</script>
+```
+
+Test de HTML injection: meter un snippet HTML como nombre. El módulo prueba con un `<style>` que cambia el background de la página:
+
+```html
+<style> body { background-image: url('https://academy.hackthebox.com/images/logo.svg'); } </style>
+```
+
+Resultado: el background cambia al instante — el HTML se renderizó. Como todo ocurre del lado del cliente, **refrescar la página resetea todo** (no hay persistencia; para persistencia el código tendría que guardarse en el back end, ej. un comentario).
+
+#### La idea clave
+
+HTML injection suele ser el **paso previo conceptual del XSS**: si en vez de HTML inyectás `<script>alert(1)</script>` y el browser lo ejecuta, ya no es solo "mostrar HTML" — es ejecutar código JavaScript (eso es XSS). La sanitización evita ambos: todo input del usuario debe tratarse como texto, no como markup.
