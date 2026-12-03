@@ -519,3 +519,67 @@ El back end server contiene todo el hardware necesario. Su poder y capacidad de 
 
 Las web apps no tienen que correr directamente sobre un solo back end server: pueden aprovechar **data centers y servicios de cloud hosting** que proveen hosts virtuales para la aplicación.
 
+### Databases (13/17)
+
+Las web apps usan bases de datos del back end para almacenar contenido e información: assets core (imágenes, archivos), contenido de la app (posts, updates) o datos de usuarios (usernames y passwords). Así la app puede guardar y recuperar datos rápido y servir contenido dinámico distinto para cada usuario. Hay muchos tipos de DB, cada uno para cierto uso; los devs buscan velocidad, tamaño, escalabilidad y costo.
+
+#### Relacionales (SQL)
+
+Las bases de datos **relacionales (SQL)** guardan los datos en **tablas, filas y columnas**. Cada tabla puede tener **keys únicas** que enlazan tablas entre sí y crean relaciones.
+
+Ejemplo del módulo: tabla `users` con columnas `id, username, first_name, last_name` (el `id` es la key de la tabla); tabla `posts` con `id, user_id, date, content`. Vinculamos el `id` de `users` con el `user_id` de `posts` para traer los datos del autor de cada post sin repetir toda su info en cada post. Una tabla puede tener más de una key: el `id` de `posts` puede enlazar con otra tabla de comentarios, y así sucesivamente.
+
+A la relación entre tablas dentro de una DB se le llama **Schema**. Con esto, recuperar todos los datos sobre cierto elemento de todas las tablas es rápido y fácil con una sola query → las relacionales son muy rápidas y confiables para datasets grandes con estructura clara.
+
+Las relacionales más comunes:
+
+| Tipo | Descripción |
+|---|---|
+| **MySQL** | La más usada en internet. Open-source y completamente gratis |
+| **MSSQL** | Implementación de Microsoft. Muy usada con Windows Servers y IIS |
+| **Oracle** | Muy confiable para grandes empresas, frecuentemente actualizada. Puede ser costosa incluso para grandes negocios |
+| **PostgreSQL** | Otra relacional gratis y open-source. Diseñada para ser fácilmente extensible sin cambios mayores al diseño inicial |
+
+Otras comunes: SQLite, MariaDB, Amazon Aurora y Azure SQL.
+
+#### No relacionales (NoSQL)
+
+Las **NoSQL** no usan tablas, filas, columnas, primary keys, relaciones ni schemas. Almacenan datos con **varios modelos de storage**, según el tipo de dato. Por la falta de estructura definida, son muy escalables y flexibles — la mejor opción para datasets poco definidos.
+
+Los 4 modelos de storage comunes:
+
+1. **Key-Value** — guarda datos en JSON o XML: un key para cada par, y todo su contenido como value. Se parece a un diccionario/map de Python o PHP (`{'key':'value'}`): la key suele ser string, el value puede ser string, diccionario u objeto.
+2. **Document-Based** — guarda datos en objetos JSON complejos, cada uno con ciertos meta-datos.
+3. **Wide-Column**
+4. **Graph**
+
+Las NoSQL más comunes:
+
+| Tipo | Descripción |
+|---|---|
+| **MongoDB** | La más común. Gratis y open-source; usa el modelo Document-Based y guarda datos en objetos JSON |
+| **ElasticSearch** | Gratis y open-source; optimizada para almacenar y analizar datasets enormes — buscar datos dentro es muy rápido y eficiente |
+| **Apache Cassandra** | También gratis y open-source; muy escalable y optimizada para manejar valores defectuosos con gracia |
+
+Otras comunes: Redis, Neo4j, CouchDB y Amazon DynamoDB.
+
+#### Uso en aplicaciones web
+
+La mayoría de los lenguajes y frameworks modernos facilitan integrar, guardar y recuperar datos de varios tipos de DB. Primero hay que instalarla y levantarla en el back end server; después la app la usa. Ejemplo del módulo en PHP + MySQL:
+
+```php
+$conn = new mysqli("localhost", "user", "pass");        // conexión al server
+$sql = "CREATE DATABASE database1"; $conn-&gt;query($sql) // crear DB
+$conn = new mysqli("localhost", "user", "pass", "database1"); // conectar a la DB
+$query = "select * from table_1"; $result = $conn-&gt;query($query); // queries con sintaxis MySQL desde PHP
+```
+
+Las apps web suelen usar **user input** al recuperar datos. Ejemplo de búsqueda de usuarios:
+
+```php
+$searchInput = $_POST['findUser'];
+$query = "select * from users where name like '%$searchInput%'";
+$result = $conn-&gt;query($query);
+```
+
+Y devuelven el resultado al usuario con un loop. Este ejemplo básico muestra lo fácil que es usar bases de datos — **pero si no está codeado de forma segura, lleva a issues como SQL Injection**.
