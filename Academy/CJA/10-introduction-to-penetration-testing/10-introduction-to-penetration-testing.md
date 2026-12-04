@@ -1,0 +1,7 @@
+### Introduccion (1/21)
+
+El `pentesting` o `hacking` etico es cuando imitamos y/o simulamos de forma legal un ciberataque con el proposito de evaluar la seguridad que posee una organizacion en esto evaluamos tanto la seguridad interna como la externa, donde buscamos y encontramos huecos en la defensa que tenga la organizacion, buscamos debilidades antes de que lo haga un actor malicioso y se aproveche de estas, en un `pentest` se hace uso de herramientas y metodos que se usarian en ataques reales para evaluar a los sistemas de defensa identificando que puntos del sistema y que protocolos de seguridad se deben reforzar para luego redactar un informe para manejo de riesgos.
+
+### Definicion 
+
+Un test de penetracion o `pentest` es un tipo de evaluacion realizada por profesionales de la ciberseguridad a un sistema donde se busca identificar vulnerabilidades en un sistema. Este busca explotar vulnerabilidades ya conocidas tambien llamadas `Well Know exploits` para saber si estas ya estaban parchadas y tambien se busca encontrar vulnerabilidades nuevas bien sea accesos sin autorizacion, escalamiento de privilegios, robo de datos etc... todo esto se hace con el fin de parchar y minimizar la superficie de ataque que puede recibir una organizacion pero tambien se hace con el proposito de que al simular un ataque real la organizacion se prepara o aprende a lidiar con este tipo de situaciones.

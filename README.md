@@ -28,11 +28,13 @@ Documento mi proceso de aprendizaje en ciberseguridad de forma pública: qué es
 
 ## Estructura
 ```
-Academy/
-├── CJA/               ← notas teóricas por módulo
-└── labs/      ← write-ups de labs prácticos
-Cheatsheets/           ← comandos y referencia rápida
-Machines/              ← write-ups de máquinas (retiradas / Starting Point)
+365-days-of-HTB/
+├── .github/          # GitHub Actions (actualización de progreso)
+├── Academy/          # Notas teóricas por módulo (CJA) + labs prácticos
+├── Cheatsheets/      # Referencia rápida por stack
+├── Machines/         # Write-ups de máquinas (Starting Point: tier-0 y tier-1)
+├── scripts/          # Automatización (act-progreso.sh)
+└── README.md
 ```
 ## Reglas que me doy a mí mismo
 
