@@ -115,3 +115,158 @@ Se centra en activos y servicios públicamente accesibles, como servidores web, 
 ##### Internal Testing
 
 Se realiza desde dentro de la red. Simula a un empleado malicioso con acceso legítimo o a un atacante externo que ya comprometió el perímetro, por ejemplo mediante credenciales robadas o ingeniería social. Permite descubrir qué vectores de ataque estarían disponibles para alguien que ya tiene un punto de apoyo dentro de la red.
+
+## Areas y dominios de las pruebas o test (3/21)
+
+A parte de los 3 tipos fundamentales de pentest (black box, grey box y white box), tambien podemos dividir los pentest en base a que entorno maneja el objetivo y que area de dominio estamos manejando en la ocasion.
+
+Este enfoque permite realizar una evaluación más especializada, concentrándose en los desafíos de seguridad y las vulnerabilidades propias de un ecosistema tecnológico o componente de infraestructura concreto, en lugar de hacer una evaluación general de toda la organización.
+
+Los principales dominios son:
+
+- Infraestructura de red.
+- Aplicaciones web.
+- Aplicaciones móviles.
+- Infraestructura cloud.
+- Seguridad física e ingeniería social.
+- Seguridad inalámbrica.
+- Seguridad de software.
+
+Cada dominio requiere herramientas, metodologías y conocimientos específicos. Además, pueden convertirse en áreas de especialización y posibles caminos profesionales dentro del pentesting.
+
+#### Network Infrastructure Testing
+
+Es una de las áreas más fundamentales del pentesting. Se centra en examinar dispositivos conectados a la red, como:
+
+- Routers.
+- Firewalls.
+- Switches.
+- Otros equipos de red.
+
+Se buscan configuraciones incorrectas, contraseñas débiles, firmware desactualizado y fallos de seguridad que puedan permitir accesos no autorizados.
+
+Las actividades comunes incluyen:
+
+- Escaneo de puertos.
+- Enumeración de servicios.
+- Análisis de protocolos de red.
+- Revisión de la segmentación de red.
+
+La segmentación se revisa para comprobar que las zonas sensibles estén correctamente aisladas de las zonas menos seguras. Esto ayuda a identificar posibles rutas que un atacante podría utilizar para realizar **movimiento lateral** dentro de la red.
+
+#### Web Application Security Testing
+
+Este dominio ha ganado importancia debido a la dependencia de las organizaciones respecto a los servicios web. Consiste en evaluar sitios web, aplicaciones web y servicios web en busca de vulnerabilidades como:
+
+- SQL Injection.
+- Cross-Site Scripting (XSS).
+- Autenticación rota.
+- Insecure Direct Object References (IDOR).
+
+El proceso incluye examinar tanto el **front end** como el **back end**. Se evalúa:
+
+- Cómo la aplicación maneja el input del usuario.
+- Cómo gestiona las sesiones.
+- Cómo protege los datos sensibles.
+- La seguridad de los endpoints de las APIs.
+- Las integraciones con servicios de terceros.
+
+#### Mobile Application Security Testing
+
+Se centra en identificar vulnerabilidades en aplicaciones móviles, tanto de **Android como de iOS**. Los problemas pueden estar relacionados con:
+
+- Almacenamiento de datos.
+- Protocolos de comunicación.
+- Mecanismos de autenticación.
+
+Durante las pruebas se analiza:
+
+- Cómo la aplicación almacena información sensible.
+- Si implementa correctamente el cifrado.
+- Cómo se comunica con los servidores del back end.
+- Las vulnerabilidades del entorno de ejecución.
+- Si valida correctamente los certificados.
+- Si maneja adecuadamente las comunicaciones seguras.
+
+El objetivo es encontrar formas en las que un atacante podría comprometer los datos del usuario u obtener acceso no autorizado.
+
+#### Cloud Infrastructure Security Testing
+
+Este dominio evalúa la seguridad de los recursos alojados en la nube, como:
+
+- Máquinas virtuales.
+- Buckets de almacenamiento.
+- Aplicaciones en contenedores.
+
+Se buscan configuraciones incorrectas, controles de acceso inadecuados y vulnerabilidades en aplicaciones cloud-native.
+
+Para realizar estas pruebas es necesario comprender proveedores como **AWS, Azure y Google Cloud**, junto con sus modelos de seguridad específicos.
+
+Entre los elementos que se revisan están:
+
+- Configuraciones de **Identity and Access Management (IAM)**.
+- Grupos de seguridad de red.
+- Permisos sobre el almacenamiento de datos.
+- Controles de seguridad aplicados a los recursos cloud.
+
+#### Physical Security Testing and Social Engineering
+
+La ingeniería social evalúa el elemento humano de la organización, que suele considerarse uno de los eslabones más débiles de la seguridad.
+
+Incluye pruebas como:
+
+- Phishing.
+- Pretexting.
+- Otras técnicas de manipulación social.
+
+La seguridad física, por su parte, evalúa ubicaciones y controles como:
+
+- Controles de acceso.
+- Cámaras de seguridad.
+- Sistemas de tarjetas o badges.
+- Actuación del personal de seguridad.
+
+Los testers pueden intentar acceder a edificios sin autorización dentro del alcance de la prueba o realizar campañas simuladas de phishing. Estas pruebas permiten identificar deficiencias tanto en la concienciación de los empleados como en las medidas físicas de seguridad.
+
+#### Wireless Network Security Testing
+
+Se centra en evaluar redes Wi-Fi y otras comunicaciones inalámbricas. Incluye:
+
+- Pruebas de los protocolos de cifrado inalámbrico.
+- Revisión de la configuración de los access points.
+- Identificación de dispositivos rogue o no autorizados.
+
+Se buscan vulnerabilidades que puedan permitir el acceso no autorizado a una red inalámbrica o la interceptación de sus comunicaciones.
+
+También se analiza:
+
+- La cobertura de la señal inalámbrica.
+- Los mecanismos de autenticación.
+- La segmentación entre redes inalámbricas y cableadas.
+- El aislamiento de las redes de invitados respecto a la red corporativa.
+- La presencia de controles de seguridad adecuados.
+
+#### Software Security Testing
+
+Consiste en examinar aplicaciones, sistemas operativos y firmware en busca de vulnerabilidades. Se centra en identificar debilidades en:
+
+- El código.
+- La arquitectura.
+- La implementación del software.
+
+Los testers analizan tanto **ejecutables compilados** como **código fuente**. Entre las técnicas utilizadas están:
+
+- Análisis estático.
+- Análisis dinámico.
+- Ingeniería inversa.
+- Fuzzing.
+
+Estas técnicas permiten identificar vulnerabilidades como buffer overflows, memory leaks y otros fallos de software. También se evalúa cómo el programa maneja la validación de entradas, la gestión de memoria y el tratamiento de errores.
+
+#### Relación entre los dominios
+
+Un pentest completo suele involucrar varios dominios, por lo que muchas veces es realizado por un **equipo** con distintas especializaciones.
+
+Estos dominios no están aislados: pueden solaparse e interactuar entre sí. Por ejemplo, una aplicación web puede estar alojada en la nube y ser utilizada tanto desde una aplicación móvil como desde un navegador tradicional.
+
+Por eso, una evaluación exhaustiva necesita una visión integral: una vulnerabilidad en un dominio puede afectar a los demás.
