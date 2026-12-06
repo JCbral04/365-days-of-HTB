@@ -4,7 +4,7 @@
 > 
 **Día actual: 44/ 365** 
 
-![Progress](https://img.shields.io/badge/CJA%20path-50.3%25-yellow)
+![Progress](https://img.shields.io/badge/CJA%20path-50.9%25-yellow)
 
 ## ¿Por qué existe este repo?
 
@@ -23,8 +23,8 @@ Documento mi proceso de aprendizaje en ciberseguridad de forma pública: qué es
 | Introduction to Windows Command Line | COMPLETADO |
 | Web Requests | COMPLETADO |
 | Introduction to Web Applications | COMPLETADO |
-| Introduction to Penetration Testing | 🔵 en progreso (0%) |
-**Path general: 50.3% completado**
+| Introduction to Penetration Testing | 🔵 en progreso (9.52%) |
+**Path general: 50.9% completado**
 
 ## Estructura
 ```
