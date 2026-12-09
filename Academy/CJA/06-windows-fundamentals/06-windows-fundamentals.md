@@ -783,35 +783,4 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 
 ### Skills Assessment - Windows Fundamentals (Windows Fundamentals 15/15)
 
-#### Lo que ya sabía (repaso)
-- Permisos efectivos = **Share Permissions AND NTFS permissions** (la más restrictiva gana).
-- Buenas prácticas: grupos de seguridad en vez de usuarios sueltos, mínimo privilegio, quitar grupos default ("Everyone"/"Users").
-
-#### Lo que NO sabía / no tenía claro
-- El orden importa: **Disable Inheritance** antes de asignar permisos específicos, si no las ACEs heredadas pisan o mezclan con las nuevas.
-- Share permissions son toscos (Full Control / Change / Read); NTFS permite granularidad (Modify, R&E, List, Read, Write).
-- `lusrmgr.msc` centraliza usuarios y grupos locales; `Jim` con "User must change password at next logon" desmarcado.
-- La doble capa NTFS en la subcarpeta HR: aunque herede de `Company Data`, se repite la configuración para reforzar el aislamiento del contenido confidencial.
-
-#### Pasos de la demo (resumen ejecutado)
-
-```powershell
-# 1. Crear carpeta compartida "Company Data" y subcarpeta "HR" (Explorador, GUI)
-# 2. Crear usuario Jim (lusrmgr.msc → Users → New User, desmarcar cambio de password)
-# 3. Crear grupo HR (lusrmgr.msc → Groups → New Group)
-# 4. Agregar Jim al grupo HR
-# 5. Share permissions de Company Data: quitar default, HR con Change + Read
-# 6. NTFS de Company Data: Disable inheritance → quitar default → HR con Modify, R&E, List, Read, Write
-# 7. NTFS de subcarpeta HR: mismo procedimiento del paso 6
-# 8. Listar detalles de un servicio con PowerShell
-```
-
-Paso 8 (servicio):
-
-```powershell
-# 1. Listar servicios con detalles clave (nombre, estado, cuenta)
-Get-Service | Select-Object Name, Status, StartType
-# 2. Ver la cuenta bajo la que corre (conecta con cuentas non-interactive)
-Get-WmiObject -Class Win32_Service | Select-Object Name, State, StartName
-```
-
+#### **COMPLETADO**

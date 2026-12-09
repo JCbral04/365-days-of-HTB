@@ -4,3 +4,5 @@
 # Archivos de sistema
 .DS_Store
 Thumbs.db
+
+**/skills-assessment*.md
