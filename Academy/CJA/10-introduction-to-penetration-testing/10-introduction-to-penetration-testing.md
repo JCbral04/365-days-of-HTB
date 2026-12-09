@@ -557,3 +557,350 @@ La confianza es fundamental en ciberseguridad. La integridad profesional pesa ta
 
 Cuando los profesionales mantienen estándares éticos sólidos, fortalecen la confianza en toda la industria y ayudan a que más organizaciones comprendan el valor de invertir en seguridad.
 
+### Pentesting vs. Vulnerability Assessment (7/21)
+
+El pentesting y la evaluación de vulnerabilidades son dos elementos diferentes del ciclo de evaluación de seguridad. Ambos ayudan a proteger los sistemas de una organización, pero utilizan métodos diferentes y persiguen objetivos diferentes.
+
+#### Vulnerability Assessment
+
+Una evaluación de vulnerabilidades funciona como un **diagnóstico amplio** de los sistemas. En este buscamos examinar las redes, aplicaciones y componentes de infraestructura para identificar y documentar posibles debilidades de seguridad o vulnerabilidades.
+
+Entre los hallazgos que puede recopilar están:
+
+- Vulnerabilidades conocidas y CVEs.
+- Configuraciones incorrectas.
+- Puntos de exposición.
+- Resultados obtenidos mediante análisis heurístico.
+
+Un **CVE (Common Vulnerabilities and Exposures)** es un identificador estandarizado para una vulnerabilidad conocida que fue descubierta, documentada y divulgada públicamente. Cada entrada contiene información sobre su naturaleza, los sistemas afectados y su impacto potencial.
+
+Los escaneos convencionales dependen principalmente de firmas y patrones predefinidos, sujetos a vulnerabilidades ya descubiertas y ampliamente documentadas. Por eso, pueden pasar por alto vulnerabilidades desconocidas o tambien llamadas **zero-days** o amenazas emergentes que todavía no estén representadas en sus bases de datos, vulnerabilidades que nadie ha descubierto aun ni documentado.
+
+Estas evaluaciones utilizan principalmente herramientas automatizadas, como **OpenVAS**, que generan informes con las vulnerabilidades detectadas y recomendaciones para su remediación.
+
+Su objetivo fundamental es **identificar y documentar la mayor cantidad posible de vulnerabilidades presentes**, independientemente de si son inmediatamente explotables o del impacto que puedan tener.
+
+#### Penetration Testing
+
+El pentesting va un paso más allá: intenta comprometer activamente la seguridad del sistema mediante **intentos controlados de explotación** siguiendo una ruta de pasos y un alcance definido.
+
+Con autorización explícita y dentro de parámetros estrictos, el pentester adopta el rol de un atacante y utiliza herramientas que usaria uno, técnicas manuales y razonamiento creativo para simular escenarios reales sin poner en riesgo innecesariamente los sistemas.
+
+Las pruebas persiguen objetivos estratégicos concretos, como:
+
+- Acceder a información sensible.
+- Obtener acceso no autorizado dentro del contexto autorizado de la prueba.
+- Elevar privilegios.
+- Alcanzar distintos niveles de control sobre los sistemas.
+- Demostrar el impacto práctico de una o varias vulnerabilidades.
+
+No se limita a confirmar que una vulnerabilidad existe: busca determinar **qué puede conseguir realmente un atacante al aprovecharla**.
+
+#### Diferencias principales
+
+| Aspecto | Vulnerability Assessment | Penetration Testing |
+|---|---|---|
+| Objetivo | Identificar y documentar vulnerabilidades | Explotarlas de forma controlada y demostrar su impacto |
+| Cobertura | Amplia | Más dirigida y profunda |
+| Método principal | Escaneo automatizado | Herramientas automatizadas + técnicas manuales |
+| Intervención humana | Comparativamente menor | Alta; requiere conocimientos especializados |
+| Vulnerabilidades | Principalmente conocidas y detectables por firmas o patrones | Conocidas o potencialmente desconocidas |
+| Explotación | Normalmente no intenta explotar | Sí, dentro del alcance y la autorización |
+| Resultado | Inventario de posibles debilidades y recomendaciones | Evidencia del riesgo real y del acceso o impacto alcanzable |
+| Pregunta que responde | ¿Qué vulnerabilidades parecen existir? | ¿Qué puede hacer un atacante con ellas? |
+
+#### Frecuencia recomendada por el módulo
+
+- **Vulnerability Assessments:** Mensual o trimestralmente, y también después de modificaciones importantes en sistemas o infraestructura.
+- **Pentests:** Normalmente una vez al año, después de grandes actualizaciones o cambios arquitectónicos, antes de desplegar nuevos servicios y cuando se requiera validar ciertas certificaciones o cumplimientos.
+
+#### Son enfoques complementarios
+
+Una estrategia de seguridad efectiva combina ambos métodos:
+
+- La evaluación de vulnerabilidades proporciona una visión amplia y ayuda a planificar mantenimiento, parches y actualizaciones.
+- El pentesting valida el riesgo práctico, demuestra escenarios de ataque y ayuda a justificar inversiones más importantes en infraestructura o seguridad.
+
+###  Estructura de un penetration test (8/21)
+
+Un penetration test sigue un proceso estructurado para identificar vulnerabilidades de forma metódica, documentar lo realizado y entregar hallazgos que el cliente pueda entender y corregir. La documentación no se deja para el final: se construye durante todo el engagement.
+
+Aunque las fases se presentan en orden, en la práctica pueden solaparse o repetirse. Por ejemplo, la explotación puede revelar nuevos sistemas y obligar a retomar la recolección de información.
+
+#### 1. Pre-Engagement
+
+Es la base del engagement. Tester y cliente definen qué se necesita evaluar, cuáles son los objetivos, qué sistemas están dentro del alcance y durante qué fechas se trabajará.
+
+Aquí se establecen las **Rules of Engagement (RoE)**, que precisan:
+
+- Actividades permitidas y prohibidas.
+- Sistemas, redes y horarios autorizados.
+- Contactos técnicos y de emergencia.
+- Procedimientos ante una caída o incidente.
+- Condiciones para detener las pruebas.
+
+También se firman documentos legales como contratos y **NDA**. La idea es que tanto el cliente como el pentester estén protegidos y no existan ambigüedades sobre lo autorizado.
+
+#### 2. Information Gathering
+
+Consiste en recolectar información relevante antes de intentar explotar algo. Se divide en reconocimiento pasivo y activo.
+
+|Tipo|Interacción con el objetivo|Ejemplos|
+|---|---|---|
+|Pasivo|No se interactúa directamente con sus sistemas|OSINT, registros públicos, redes sociales y sitios corporativos|
+|Activo|Sí existe interacción directa|Port scanning, enumeración de servicios y banner grabbing|
+
+El reconocimiento pasivo deja menos huella en la infraestructura del objetivo, aunque las fuentes externas consultadas sí pueden registrar actividad. El activo proporciona información técnica más concreta, pero también es más intrusivo y detectable.
+
+#### 3. Vulnerability Assessment
+
+La información recolectada se analiza para identificar posibles debilidades en sistemas, redes y aplicaciones. Se combinan escáneres automatizados con pruebas manuales.
+
+Esta fase no consiste únicamente en ejecutar herramientas. El pentester debe:
+
+- Validar los resultados.
+- Descartar falsos positivos.
+- Comprender las condiciones necesarias para explotar cada vulnerabilidad.
+- Analizar si varias debilidades pueden combinarse en una cadena de ataque con mayor impacto.
+
+Una lista de vulnerabilidades sin contexto todavía no demuestra qué riesgo real representa para la organización.
+
+#### 4. Exploitation
+
+Se intenta explotar de manera controlada las vulnerabilidades validadas para demostrar su impacto real y determinar qué podría conseguir un atacante.
+
+Durante esta fase se debe:
+
+- Respetar las RoE.
+- Evitar daños, interrupciones o pérdida de datos.
+- Registrar comandos, herramientas y acciones relevantes.
+- Documentar con precisión los sistemas a los que se obtuvo acceso.
+
+La explotación permite convertir una vulnerabilidad teórica en evidencia práctica. También puede mostrar cómo varias debilidades se combinan para conseguir un acceso más profundo.
+
+#### 5. Post-Exploitation
+
+Comienza después de obtener el acceso inicial. Su objetivo es determinar qué alcance tendría ese acceso dentro del entorno.
+
+Puede incluir:
+
+- Escalada de privilegios.
+- Enumeración del sistema comprometido.
+- Movimiento lateral.
+- Pruebas controladas de acceso o exfiltración de datos.
+- Evaluación de mecanismos de persistencia autorizados.
+
+Estas acciones deben documentarse cuidadosamente y mantener comunicación con el equipo técnico del cliente. Las pruebas relacionadas con datos o persistencia requieren especial cuidado para no afectar producción ni exponer información real innecesariamente.
+
+#### 6. Lateral Movement
+
+El movimiento lateral consiste en desplazarse desde el acceso inicial hacia otros sistemas y recursos de la red.
+
+Se busca comprender:
+
+- Qué relaciones de confianza existen entre sistemas.
+- Qué credenciales o permisos permiten acceder a otros equipos.
+- Hasta dónde podría propagarse un atacante.
+- Qué recursos sensibles quedarían expuestos.
+
+Puede involucrar credenciales obtenidas durante el engagement, abuso de protocolos de red o técnicas como pass-the-hash. Su valor está en demostrar que comprometer un solo equipo no necesariamente limita el impacto a ese equipo.
+
+#### 7. Proof of Concept
+
+El **Proof of Concept (PoC)** documenta y demuestra cómo se explotó una vulnerabilidad. Debe permitir que otra persona autorizada reproduzca el hallazgo de forma controlada.
+
+Normalmente incluye:
+
+- Requisitos y condiciones necesarias.
+- Herramientas y configuraciones utilizadas.
+- Pasos para reproducir el problema.
+- Scripts o ejemplos cuando sean necesarios.
+- Evidencia del resultado obtenido.
+
+No basta con afirmar que algo es explotable: el PoC ayuda a validar el hallazgo y permite que el equipo del cliente compruebe posteriormente si su corrección funciona.
+
+#### 8. Post-Engagement
+
+En esta fase los resultados técnicos se transforman en información útil para el cliente mediante el reporte final.
+
+Un reporte suele contener:
+
+- **Resumen ejecutivo:** impacto y riesgos explicados para la dirección.
+- **Hallazgos técnicos:** descripción detallada para el equipo de IT o seguridad.
+- **Evidencia:** capturas, logs y resultados que respalden cada hallazgo.
+- **Pasos de reproducción:** suficientes para validar la vulnerabilidad.
+- **Impacto potencial:** qué podría ocurrir si se explota.
+- **Severidad:** ayuda a priorizar la remediación.
+- **Recomendaciones:** acciones concretas para corregir o reducir el riesgo.
+
+El reporte debe ser claro y objetivo. No se trata de acumular vulnerabilidades, sino de explicar cuáles importan, por qué y cómo abordarlas.
+
+#### 9. Remediation Support y Retesting
+
+Después de entregar el reporte, el pentester puede resolver dudas y orientar al cliente durante la corrección de los hallazgos. Esto no significa que él mismo deba modificar o parchar los sistemas.
+
+Cuando el cliente aplica las correcciones, se realiza un **retest** para comprobar:
+
+- Que la vulnerabilidad original ya no sea explotable.
+- Que la solución se haya implementado correctamente.
+- Que la remediación no haya introducido nuevos problemas.
+
+El retest cierra el ciclo: no solo verifica que se entregó un reporte, sino que la postura de seguridad realmente mejoró.
+
+### Prerrequisitos para un penetration test (9/21)
+
+Antes de iniciar un penetration test deben establecerse condiciones legales, técnicas y operativas que protejan tanto al cliente como al tester. Una buena preparación reduce ambigüedades, evita interrupciones innecesarias y permite que el assessment entregue resultados útiles.
+
+#### Autorización legal y documentación
+
+La autorización debe ser **explícita, escrita y otorgada por una persona con autoridad sobre los sistemas**. Una aprobación verbal no es suficiente.
+
+Dos documentos habituales son el **Master Services Agreement (MSA)** y el **Statement of Work (SoW)**:
+
+|Aspecto|MSA|SoW|
+|---|---|---|
+|Propósito|Establece las condiciones generales de la relación comercial|Define un proyecto o engagement específico|
+|Alcance|Amplio: pagos, confidencialidad, responsabilidad y resolución de disputas|Concreto: objetivos, activos, entregables, fechas y parámetros del pentest|
+|Uso|Relaciones continuas o múltiples proyectos|Cada engagement o cuando cambian sus condiciones|
+|Contenido|Cláusulas generales sobre servicios, propiedad intelectual y terminación|Qué se probará, cómo, cuándo y con qué limitaciones|
+|Duración|Normalmente cubre toda la relación comercial|Limitado al proyecto correspondiente|
+|Autorización|Proporciona el marco general para prestar servicios|Detalla las actividades concretas autorizadas|
+|Modificaciones|Suele requerir enmiendas formales|Puede ajustarse para cada proyecto sin cambiar necesariamente el MSA|
+
+Un MSA no sustituye automáticamente al SoW: puede existir una relación comercial vigente y aun así necesitar una autorización específica para cada pentest.
+
+También deben documentarse las **Rules of Engagement (RoE)** y la autorización que acredite que las actividades fueron aprobadas. Esta última se conoce informalmente como *Get Out of Jail Free letter*.
+
+Aunque están relacionados, no son exactamente lo mismo:
+
+- **RoE:** establece cómo se realizarán las pruebas, sus límites, ventanas, contactos y procedimientos.
+- **Carta de autorización:** demuestra ante el cliente, su personal o terceros que el tester tiene permiso para realizar esas actividades.
+
+#### Definición del alcance y sus límites
+
+El alcance debe indicar con precisión qué puede probarse y qué queda excluido. Puede incluir:
+
+- Rangos IP y sistemas individuales.
+- Dominios y aplicaciones web.
+- Segmentos de red.
+- Servicios cloud.
+- Instalaciones físicas.
+- Campañas de ingeniería social.
+
+También deben quedar explícitos los activos prohibidos, como bases de datos de producción, sistemas de respaldo, dispositivos médicos o infraestructura crítica. La ingeniería social y las pruebas físicas requieren autorización específica; no deben darse por incluidas solo porque exista un pentest técnico.
+
+Las **ventanas de prueba** establecen cuándo pueden ejecutarse las actividades. Algunas organizaciones solo permiten pruebas fuera del horario laboral, durante fines de semana o en ventanas de mantenimiento.
+
+La planificación debe considerar mantenimientos, backups y otras operaciones que puedan interferir con el assessment. Así se reduce el riesgo de interrumpir el negocio y se facilita disponer de personal técnico si surge un problema.
+
+#### Recolección previa de información técnica
+
+La información disponible depende del tipo de pentest:
+
+- **White box:** el cliente puede entregar diagramas de red, inventarios, arquitectura, configuraciones y documentación técnica.
+- **Black box o gray box:** puede ser necesario obtener parte de esa información mediante reconocimiento y OSINT, siempre dentro del alcance.
+
+Conviene comprender:
+
+- Sistemas operativos y versiones.
+- Aplicaciones desplegadas y sus configuraciones.
+- Tecnologías que componen el entorno.
+- Controles de seguridad implementados.
+- Estructura organizativa y personal técnico de contacto.
+
+Esta información permite escoger metodologías y herramientas adecuadas en lugar de aplicar el mismo procedimiento a todos los entornos.
+
+También deben identificarse los activos que requieren especial cuidado o exclusión, por ejemplo:
+
+- Dispositivos médicos.
+- Sistemas de control industrial.
+- Infraestructura esencial.
+- Sistemas con datos regulados por HIPAA, PCI DSS, GDPR u otros marcos.
+
+El objetivo es evitar tanto la interrupción de servicios críticos como la exposición innecesaria de información regulada.
+
+#### Comunicación y procedimientos de emergencia
+
+Antes de comenzar deben definirse los canales de comunicación y los contactos relevantes:
+
+- Personal técnico.
+- Responsables del proyecto.
+- Contactos de seguridad.
+- Contactos de emergencia.
+
+Además, deben existir procedimientos de escalado para situaciones como:
+
+- Caída de un sistema.
+- Afectación inesperada a producción.
+- Descubrimiento de una vulnerabilidad crítica.
+- Indicios de un compromiso previo o de un atacante real.
+- Necesidad de detener inmediatamente las pruebas.
+
+El plan debe especificar a quién avisar, por qué canal, con qué prioridad y bajo qué condiciones se suspende el engagement. Una vulnerabilidad crítica puede requerir notificación inmediata en lugar de esperar al reporte final.
+
+#### Preparación del entorno de pruebas
+
+El entorno del tester debe estar configurado antes del engagement:
+
+- Redes aisladas cuando sean necesarias.
+- Herramientas y plataformas preparadas.
+- Sistemas de logging para registrar la actividad.
+- Almacenamiento seguro para evidencias.
+- Separación respecto a archivos personales y otros proyectos.
+
+Esta separación evita mezclar información de distintos clientes o exponer datos por una configuración incorrecta.
+
+Las herramientas deben estar actualizadas, revisadas y contar con las licencias correspondientes. Utilizar software sin licencia puede generar problemas legales además de técnicos.
+
+#### Backups y recuperación
+
+Aunque un pentest no busca causar daños, algunas pruebas pueden producir efectos inesperados. Por eso se debe confirmar que la organización dispone de backups recientes para los sistemas incluidos en el alcance.
+
+No basta con preguntar si existen copias: también conviene conocer su cobertura, el procedimiento de restauración y quién puede ejecutarlo. Las decisiones sobre pruebas potencialmente disruptivas deben considerar la capacidad real de recuperación del cliente.
+
+#### Requisitos de documentación y reporting
+
+Las expectativas del reporte se acuerdan desde el principio:
+
+- Formato de entrega.
+- Nivel de detalle.
+- Público al que está dirigido.
+- Evidencias requeridas.
+- Requisitos regulatorios o de compliance.
+- Clasificación de severidad y criterios de riesgo.
+
+Durante el assessment deben mantenerse logs detallados de las actividades. Estos registros permiten reconstruir lo realizado, respaldar los hallazgos, redactar el reporte y aclarar cualquier incidente relacionado con las pruebas.
+
+#### Responsabilidad profesional y seguros
+
+Cuando el pentest se presta como servicio profesional, puede ser necesario un seguro de responsabilidad que cubra actividades de seguridad ofensiva.
+
+Este tipo de cobertura puede responder ante reclamaciones por:
+
+- Daños accidentales a sistemas.
+- Filtraciones de información.
+- Interrupción del negocio.
+- Otros incidentes derivados del engagement.
+
+El cliente puede exigir montos mínimos o coberturas específicas. El seguro no reemplaza la autorización ni las buenas prácticas: es una capa adicional de protección financiera y profesional.
+
+#### Confidencialidad y manejo de datos
+
+Antes de comenzar deben acordarse procedimientos para la información sensible que pueda aparecer durante las pruebas:
+
+- Cómo se comunicarán los hallazgos.
+- Dónde y cómo se almacenarán las evidencias.
+- Qué cifrado y controles de acceso se utilizarán.
+- Cómo se transmitirán los datos.
+- Quién tendrá acceso a ellos.
+- Cuándo y cómo se destruirán al finalizar.
+
+Normalmente se firma un **Non-Disclosure Agreement (NDA)**, que debe precisar:
+
+- Qué información se considera confidencial.
+- Duración de las obligaciones de confidencialidad.
+- Usos permitidos de esa información.
+- Requisitos de eliminación después del proyecto.
+- Consecuencias de una divulgación no autorizada.
+
+El NDA protege a ambas partes, pero no sustituye las medidas técnicas de seguridad. La confidencialidad depende tanto del acuerdo legal como del manejo seguro de la información durante todo el engagement.

@@ -4,7 +4,7 @@
 > 
 **Día actual: 48/ 365** 
 
-![Progress](https://img.shields.io/badge/CJA%20path-52.2%25-yellow)
+![Progress](https://img.shields.io/badge/CJA%20path-53.1%25-yellow)
 
 ## ¿Por qué existe este repo?
 
@@ -23,14 +23,14 @@ Documento mi proceso de aprendizaje en ciberseguridad de forma pública: qué es
 | Introduction to Windows Command Line | COMPLETADO |
 | Web Requests | COMPLETADO |
 | Introduction to Web Applications | COMPLETADO |
-| Introduction to Penetration Testing | 🔵 en progreso (28.57%) |
-**Path general: 52.2% completado**
+| Introduction to Penetration Testing | 🔵 en progreso (42.86%) |
+**Path general: 53.1% completado**
 
 ## Estructura
 ```
 365-days-of-HTB/
 ├── .github/          # GitHub Actions (actualización de progreso)
-├── Academy/          # Notas teóricas por módulo (CJA) + labs prácticos
+├── Academy/          # Notas teóricas por módulo (CJA)
 ├── Cheatsheets/      # Referencia rápida por stack
 ├── Machines/         # Write-ups de máquinas (Starting Point: tier-0 y tier-1)
 ├── scripts/          # Automatización (act-progreso.sh)
