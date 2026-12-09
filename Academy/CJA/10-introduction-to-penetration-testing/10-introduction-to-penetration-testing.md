@@ -466,3 +466,94 @@ Un reporting deficiente puede provocar acciones correctivas obligatorias, pérdi
 - **Contratar testers cualificados:** Deben comprender tanto la seguridad técnica como los requisitos regulatorios aplicables.
 - **Mantener un calendario de pruebas:** Debe alinearse con los intervalos exigidos y contemplar nuevas pruebas después de cambios significativos.
 - **Integrar el pentesting con la gobernanza:** Las pruebas deben formar parte del programa general de **Governance, Risk and Compliance (GRC)**, no tratarse como una actividad aislada.
+
+### Ética de una prueba de penetración (6/21)
+
+El pentesting profesional exige estándares éticos estrictos para operar de forma legal y efectiva. Estos estándares separan a los profesionales de seguridad legítimos de los atacantes maliciosos. Las habilidades técnicas importan, pero no son suficientes: una evaluación debe realizarse sin causar daños y respetando la autorización, la confidencialidad y el alcance acordado.
+
+Incumplir estos principios puede provocar daños a sistemas, interrupciones del negocio, exposición de datos, consecuencias legales, pérdida de certificaciones y daño permanente a la reputación profesional.
+
+#### Principios éticos fundamentales
+
+##### Do No Harm — No causar daño
+
+El tester no debe dañar sistemas, corromper datos ni interrumpir las operaciones del negocio. Cada acción debe evaluarse considerando sus posibles impactos, tanto inmediatos como a largo plazo.
+
+En los laboratorios de HTB, el alcance está definido por los ejercicios y preguntas. Si una máquina se rompe durante el aprendizaje, no pasa nada: forma parte del entorno de práctica.
+
+##### Confidencialidad
+
+Durante un pentest podemos acceder a vulnerabilidades, información personal, secretos comerciales y datos propietarios. Toda esa información debe mantenerse confidencial **durante y después** del engagement.
+
+Esto también aplica a HTB: compartir contenido de módulos que no sean Tier 0, guías para resolver laboratorios o exámenes puede violar el acuerdo con la plataforma. Documentar mi aprendizaje no me autoriza a publicar soluciones o contenido confidencial.
+
+#### Autorización y consideraciones legales
+
+Antes de iniciar cualquier prueba es obligatorio obtener una **autorización escrita y explícita**. El contrato o statement of work debe detallar:
+
+- Actividades autorizadas.
+- Sistemas y redes que se pueden evaluar.
+- Alcance de la prueba.
+- Limitaciones y restricciones.
+- Parámetros del engagement.
+
+Esta documentación evita malentendidos y sirve como protección legal.
+
+Encontrar una vulnerabilidad o un posible vector de ataque **no equivale a tener permiso para explotarlo**. Aunque descubramos algo interesante fuera del alcance, debemos respetar los límites documentados y comunicarlo al cliente en lugar de ampliar la prueba por nuestra cuenta.
+
+#### Conducta profesional y responsabilidad
+
+Durante el engagement se debe mantener una comunicación clara y constante con el cliente:
+
+- Reportar rápidamente las vulnerabilidades críticas.
+- Dar actualizaciones periódicas sobre el progreso.
+- Explicar la metodología utilizada.
+- Ser transparente sobre capacidades, limitaciones y dificultades.
+
+Si afectamos accidentalmente un sistema o excedemos los límites autorizados, debemos notificarlo inmediatamente. No se debe ocultar ni minimizar lo sucedido: hay que explicarlo, aplicar medidas de mitigación cuando sea posible y colaborar en la resolución.
+
+#### Manejo de datos y privacidad
+
+Durante una evaluación podemos encontrar información personal, registros financieros o propiedad intelectual. Su manejo debe seguir estas reglas:
+
+- **Extracción:** Solo retirar datos sensibles cuando sea necesario y esté permitido por el alcance.
+- **Seguridad:** Proteger cualquier dato recopilado durante la prueba.
+- **Eliminación:** Destruir completamente los datos cuando termine el engagement.
+- **Uso personal:** Nunca aprovechar la información para beneficio propio.
+- **Cumplimiento legal:** Respetar leyes de privacidad aplicables, como GDPR o HIPAA.
+
+#### Documentación y reporting
+
+La documentación debe dejar un rastro de auditoría claro y completo. Cada prueba debe registrar:
+
+- Fecha y hora.
+- Metodología empleada.
+- Herramientas utilizadas.
+- Configuraciones relevantes.
+- Acciones ejecutadas.
+- Hallazgos obtenidos en cada fase.
+
+Los informes deben ser objetivos y basados en hechos. No se debe exagerar la gravedad de una vulnerabilidad ni utilizar los hallazgos para vender servicios innecesarios.
+
+Las recomendaciones deben ser:
+
+- Accionables.
+- Técnicamente viables.
+- Priorizadas según el riesgo.
+- Acompañadas de pasos de implementación.
+- Acompañadas de un método para validar que la corrección funcionó.
+
+#### Consideraciones en ingeniería social
+
+Las pruebas contra personas requieren especial cuidado. Deben realizarse de forma profesional y respetuosa, evitando tácticas que dañen la moral, las relaciones laborales o el bienestar psicológico de los participantes.
+
+La organización debe ofrecer canales de apoyo, contactos y procesos de escalamiento para los empleados.
+
+El objetivo es **educar**, no humillar: ayudar al personal a reconocer y responder ante intentos reales de manipulación. Una prueba mal planteada puede destruir la confianza, crear un ambiente tóxico y generar consecuencias legales.
+
+#### Confianza y reputación
+
+La confianza es fundamental en ciberseguridad. La integridad profesional pesa tanto o más que la capacidad técnica. Una sola conducta poco ética puede dañar permanentemente una carrera.
+
+Cuando los profesionales mantienen estándares éticos sólidos, fortalecen la confianza en toda la industria y ayudan a que más organizaciones comprendan el valor de invertir en seguridad.
+
