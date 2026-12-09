@@ -904,3 +904,266 @@ Normalmente se firma un **Non-Disclosure Agreement (NDA)**, que debe precisar:
 - Consecuencias de una divulgación no autorizada.
 
 El NDA protege a ambas partes, pero no sustituye las medidas técnicas de seguridad. La confidencialidad depende tanto del acuerdo legal como del manejo seguro de la información durante todo el engagement.
+
+### Habilidades requeridas (10/21)
+
+El pen testing exige una combinación de conocimientos técnicos, capacidad de análisis, comunicación y criterio profesional. No se trata únicamente de saber ejecutar herramientas o exploits, también hay que comprender el entorno, trabajar sin causar daños y convertir los hallazgos en información útil para el cliente.
+
+Seamos realistas es imposible pretender que vamos dominar todas las tecnologías existentes. Lo importante es construir fundamentos sólidos y desarrollar la capacidad de aprender rápidamente cómo funcionan los componentes desconocidos y cómo interactúan entre sí.
+
+Además, las tecnologías, vulnerabilidades y técnicas de ataque cambian constantemente. Por eso el aprendizaje no termina al completar un módulo, obtener una certificación o conseguir el primer empleo.
+
+#### Fundamentos de redes y sistemas
+
+La base incluye comprender qué es un pen test, para qué sirve y cómo se relaciona con los sistemas que se evalúan.
+
+En redes se deben entender conceptos como:
+
+- Protocolos TCP/IP, UDP, HTTP/S y FTP.
+- Arquitecturas de red.
+- Subnetting y routing.
+- Segmentación.
+- Análisis de tráfico.
+- Comunicación entre clientes, servidores y servicios.
+
+Estos fundamentos permiten interpretar lo que muestran las herramientas y comprender cómo puede desplazarse un atacante por un entorno, en lugar de limitarse a reconocer puertos abiertos.
+
+#### Programación y scripting
+
+No es necesario ser desarrollador de software, pero sí conviene dominar al menos un lenguaje de programacion. **Python** por ejemplo es especialmente útil por su adopción en seguridad, mientras que **Bash** facilita el trabajo en entornos Linux, entender el codigo nos permite ver desde otra perspectiva el funcionamiento de los sistemas y en ello como romperlos o repararlos algo fundamental como profesionales de la ciberseguridad.
+
+Comprender programación permite:
+
+- Automatizar tareas repetitivas.
+- Procesar resultados y evidencias.
+- Modificar herramientas existentes.
+- Crear scripts para necesidades específicas.
+- Leer y entender mejor el código de terceros.
+
+El objetivo no es programar por programar, sino resolver problemas con criterio y evitar depender completamente de herramientas prefabricadas.
+
+#### Conocimiento de sistemas operativos
+
+Es necesario desenvolverse tanto en **Linux como en Windows**, especialmente desde la línea de comandos.
+
+Esto incluye saber:
+
+- Navegar por el sistema de archivos.
+- Manipular archivos y directorios.
+- Gestionar usuarios, servicios y procesos.
+- Consultar configuraciones y logs.
+- Comprender permisos y controles de acceso.
+
+También ayuda conocer aspectos internos como process management, file systems y mecanismos de autenticación. Estos conocimientos permiten reconocer configuraciones débiles y posibles vectores de explotación o escalada de privilegios.
+
+Linux tiene especial importancia porque muchas herramientas de seguridad están diseñadas para ese ecosistema, pero eso no elimina la necesidad de comprender Windows y entornos de dominio.
+
+#### Conceptos de seguridad y herramientas
+
+Un pentester debe comprender mecanismos como:
+
+- Autenticación y autorización.
+- Cifrado.
+- Controles de acceso.
+- Protocolos de seguridad.
+- Manejo de sesiones e identidades.
+
+También debe conocer vulnerabilidades como buffer overflows, SQL injection, XSS y escalada de privilegios, entendiendo tanto su causa como las condiciones en que se ejecuta su explotación e impacto de estas mismas.
+
+Entre las herramientas habituales se encuentran:
+
+|Tipo|Ejemplos|
+|---|---|
+|Escáneres de vulnerabilidades|Nessus, OpenVAS|
+|Análisis de red|Wireshark|
+|Frameworks de explotación|Metasploit|
+|Pruebas de aplicaciones web|Burp Suite|
+
+Las herramientas apoyan el trabajo, pero no reemplazan al pentester. La habilidad real está en saber **cuándo usarlas, cómo configurarlas, cómo interpretar sus resultados y qué está ocurriendo internamente**.
+
+#### Tecnologías web
+
+Como las aplicaciones web están presentes en casi cualquier organización, es importante comprender tanto su parte cliente como su parte servidora.
+
+Esto incluye:
+
+- HTML, CSS y JavaScript.
+- Tecnologías backend como PHP, Python o Node.js.
+- Funcionamiento de peticiones y respuestas HTTP.
+- Sesiones y cookies.
+- Mecanismos de autenticación.
+- Frameworks de aplicaciones web.
+- Configuraciones incorrectas frecuentes.
+
+Conocer cómo se construye una aplicación facilita identificar dónde pueden aparecer errores de lógica, validación, manejo de sesiones o control de acceso.
+
+#### Documentación y comunicación
+
+El trabajo no termina al obtener acceso o demostrar una vulnerabilidad. El resultado debe quedar documentado de forma clara para distintos públicos.
+
+Un buen reporte debe:
+
+- Describir la vulnerabilidad.
+- Explicar su impacto potencial.
+- Presentar evidencia suficiente.
+- Indicar cómo reproducir el hallazgo.
+- Proponer acciones de remediación.
+
+El equipo técnico necesita detalles concretos, mientras que la dirección necesita comprender el riesgo para el negocio. Saber adaptar el mensaje sin distorsionar los hechos es parte central del trabajo.
+
+La comunicación también importa durante el engagement: coordinar con el cliente, reportar incidentes, explicar conceptos complejos y colaborar con otras personas del equipo.
+
+#### Resolución de problemas y pensamiento analítico
+
+Muchas veces los procedimientos habituales no funcionan directamente. El pentester debe analizar la situación, relacionar información de distintas fuentes y probar nuevos enfoques dentro del alcance autorizado.
+
+Esto implica:
+
+- Observar antes de actuar.
+- Formular y comprobar hipótesis.
+- Distinguir hechos de suposiciones.
+- Conectar debilidades aparentemente aisladas.
+- Buscar alternativas cuando una vía falla.
+- Pensar como un atacante sin abandonar los límites éticos.
+
+La creatividad no significa actuar improvisadamente: las decisiones deben seguir siendo controladas, documentadas y autorizadas.
+
+#### Aprendizaje continuo
+
+La ciberseguridad podemos verlo como un campo casi infinito siempre nacen nuevas tecnoligias y con ellas nuevas vulnerabilidades, herramientas y técnicas, por lo que el pentester debe actualizar sus conocimientos de forma permanente.
+
+Esto puede lograrse mediante:
+
+- Laboratorios y práctica controlada.
+- Lectura de blogs e investigaciones de seguridad.
+- Participación en comunidades.
+- Conferencias y eventos.
+- Certificaciones y formación estructurada.
+
+El aprendizaje continuo no consiste en acumular herramientas o títulos, sino en mantener la capacidad de comprender y evaluar entornos nuevos.
+
+#### Aspectos legales y éticos
+
+El conocimiento técnico debe ir acompañado de una comprensión clara de los límites legales y profesionales.
+
+Esto incluye:
+
+- Obtener autorización adecuada.
+- Respetar el alcance y las RoE.
+- Mantener la confidencialidad.
+- Proteger los datos y evidencias.
+- Saber qué actividades están prohibidas.
+- Considerar regulaciones como GDPR, HIPAA o PCI DSS.
+
+Estos requisitos también pueden influir en la metodología, los horarios, los sistemas excluidos y la forma de manejar los hallazgos.
+
+#### Soft skills y gestión profesional
+
+Las habilidades interpersonales y de organización son tan necesarias como las técnicas.
+
+**Gestión de proyectos:** permite planificar el assessment, organizar actividades, definir prioridades y cumplir los entregables acordados.
+
+**Gestión del tiempo:** ayuda a cubrir los requisitos del engagement, respetar deadlines y equilibrar varios proyectos sin sacrificar la calidad.
+
+**Inteligencia emocional y conducta profesional:** permiten manejar situaciones de presión, comunicar hallazgos sin generar conflictos innecesarios y mantener relaciones profesionales con el cliente, por eso hay que tener el super poder de la empatia no tomarse nada personal ganarse a la gente.
+
+También son importantes la discreción, el juicio confiable y el mantenimiento de límites profesionales, especialmente cuando se accede a información sensible o sistemas críticos.
+
+### Metodologías y frameworks (11/21)
+
+Las metodologías y frameworks proporcionan una estructura o base de la cual partimos para planificar y ejecutar assessments de seguridad. Ayudan a mantener consistencia, reducir omisiones y hacer que el proceso sea sistemático, documentado y repetible.
+
+No funcionan como recetas rígidas: el entorno, el alcance y los objetivos del engagement determinan cómo aplicarlos. Su valor está en ofrecer una base organizada sin sustituir el criterio del pentester.
+
+#### PTES
+
+El **Penetration Testing Execution Standard (PTES)** organiza el penetration testing en siete fases:
+
+|Fase|Propósito|
+|---|---|
+|Pre-engagement Interactions|Definir alcance, objetivos, autorización, contactos y condiciones del engagement|
+|Intelligence Gathering|Recolectar información sobre el objetivo|
+|Threat Modeling|Analizar activos, amenazas y posibles rutas de ataque|
+|Vulnerability Analysis|Identificar y validar posibles vulnerabilidades|
+|Exploitation|Explotar de forma controlada las vulnerabilidades confirmadas|
+|Post Exploitation|Determinar el alcance e impacto del acceso obtenido|
+|Reporting|Documentar hallazgos, evidencias, riesgos y recomendaciones|
+
+PTES sirve como referencia para estructurar el proceso completo, desde el contacto inicial hasta la entrega del reporte.
+
+#### NIST
+
+La **Technical Guide to Information Security Testing and Assessment** de NIST ofrece una aproximación más formal a la planificación, ejecución y actividades posteriores de un assessment de seguridad.
+
+No es estrictamente una metodología de penetration testing, pero resulta útil para organizar assessments y especialmente relevante en entidades gubernamentales u organizaciones que siguen lineamientos NIST.
+
+#### OWASP Testing Guide
+
+La **OWASP Testing Guide** está orientada a las pruebas de seguridad de aplicaciones web. Proporciona procedimientos y ejemplos para evaluar distintas clases de vulnerabilidades.
+
+Entre sus categorías se encuentran:
+
+- Information Gathering.
+- Configuration and Deployment Management Testing.
+- Identity Management Testing.
+- Authentication Testing.
+
+Estas no son las únicas áreas de la guía: OWASP cubre muchas otras relacionadas con autorización, sesiones, validación de entradas, lógica de negocio y configuración, entre otras.
+
+Al ser mantenida por la comunidad, se actualiza para incorporar nuevas técnicas y amenazas. Es una referencia especialmente valiosa para construir checklists de pruebas web.
+
+#### MITRE ATT&CK
+
+**MITRE ATT&CK** es una base de conocimiento sobre tácticas y técnicas utilizadas por adversarios reales. No describe un proceso secuencial de pentesting como PTES.
+
+Su utilidad está en:
+
+- Comprender cómo operan los atacantes.
+- Organizar técnicas según tácticas y objetivos.
+- Diseñar escenarios realistas de simulación.
+- Revisar qué comportamientos cubre un assessment.
+- Relacionar las pruebas con amenazas observadas en el mundo real.
+
+Por tanto, PTES puede ayudar a estructurar el engagement, mientras que ATT&CK ayuda a seleccionar y contextualizar comportamientos de ataque que se quieren evaluar.
+
+#### Elección del enfoque
+
+La metodología debe adecuarse a las características del engagement. Por ejemplo, un black box y un white box parten de niveles de información distintos, por lo que sus actividades iniciales y su profundidad de análisis también pueden variar.
+
+En la práctica, los pentesters suelen combinar elementos de varios frameworks en lugar de seguir uno solo de forma estricta:
+
+- PTES para organizar las fases generales.
+- NIST para reforzar planificación y formalidad.
+- OWASP para pruebas de aplicaciones web.
+- MITRE ATT&CK para modelar comportamientos de adversarios.
+
+Este enfoque híbrido permite mantener estructura sin perder flexibilidad.
+
+#### Desarrollo de una metodología personal
+
+Con experiencia, cada pentester puede construir una metodología propia a partir de frameworks reconocidos y de las lecciones aprendidas en labs y engagements.
+
+Para desarrollarla:
+
+1. Utilizar metodologías establecidas como punto de partida.
+2. Aprender a tomar notas claras y útiles para uno mismo.
+3. Practicar y mejorar el proceso de resolución de problemas.
+4. Documentar técnicas y enfoques que hayan funcionado.
+5. Incorporar herramientas y scripts probados, comprenderlos y adaptarlos.
+6. Escribir herramientas propias cuando resuelvan una necesidad concreta.
+7. Crear checklists para distintos casos: web, redes, información pública, Windows, Linux, etc.
+8. Revisar y actualizar la metodología periódicamente.
+
+Una metodología personal puede especializarse según el sector. Por ejemplo, assessments en salud requieren procedimientos específicos para proteger información médica y cumplir requisitos como HIPAA.
+
+Las notas basadas en engagements reales deben sanitizarse: una técnica puede reutilizarse, pero los datos, credenciales, identificadores y demás información confidencial del cliente no deben incorporarse a plantillas personales.
+
+#### Mejora continua
+
+La metodología personal debe ser lo suficientemente flexible para adaptarse a nuevos escenarios, pero mantener un enfoque riguroso y sistemático.
+
+También debe incluir prácticas claras de documentación para conservar consistencia entre assessments y facilitar el trabajo en equipo.
+
+Su desarrollo es iterativo: cada lab, error, hallazgo y engagement aporta información para refinar checklists, técnicas y decisiones. Actualizarla evita que se convierta en una lista estática de comandos que deja de responder a entornos nuevos.
+
+
