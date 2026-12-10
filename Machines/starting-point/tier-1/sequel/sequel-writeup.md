@@ -1,5 +1,5 @@
 # Sequel Write-up
-**HTB Starting Point — Tier 1 | Very Easy | Linux**
+**HTB Starting Point  Tier 1 | Very Easy | Linux**
 
 ## Contexto
 Sequel continua el tema de las bases de datos, especificamente las bases de datos **relacionales** o tambien llamadas bases de datos SQL. Es muy importante saber movernos en este tipo de entornos: de que nos sirve haber vulnerado la base de datos si no sabemos como encontrar la informacion util para nuestro proposito.
