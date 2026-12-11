@@ -1167,3 +1167,583 @@ También debe incluir prácticas claras de documentación para conservar consist
 Su desarrollo es iterativo: cada lab, error, hallazgo y engagement aporta información para refinar checklists, técnicas y decisiones. Actualizarla evita que se convierta en una lista estática de comandos que deja de responder a entornos nuevos.
 
 
+### Web Application Testing (12/21)
+
+El amalgama de web application penetration testing se especializa en identificar y explotar de forma autorizada vulnerabilidades en aplicaciones web. A diferencia de un pentest de red tradicional, requiere comprender cómo funcionan las aplicaciones, cómo se comunican el cliente y el servidor y cómo interactúan sus distintos componentes.
+
+No basta con conocer vulnerabilidades aisladas: hay que entender el flujo completo de una petición, qué datos recibe la aplicación, cómo los procesa y dónde se almacena la información.
+
+#### Funcionamiento y arquitectura
+
+Una aplicación web es un programa que se ejecuta sobre infraestructura servidora y al que normalmente se accede mediante un navegador. Muchas siguen una arquitectura lógica de tres capas:
+
+|Capa|Responsabilidad|
+|---|---|
+|Presentación o frontend|Interfaz con la que interactúa el usuario|
+|Aplicación o backend|Lógica de negocio, autenticación, autorización y procesamiento|
+|Base de datos|Almacenamiento y consulta de información|
+
+No todas las aplicaciones implementan estas capas exactamente de la misma forma, pero la separación ayuda a entender dónde puede aparecer cada debilidad.
+
+Tecnologías y conceptos importantes:
+
+- **HTTP/HTTPS:** comunicación entre cliente y servidor.
+- **HTML, CSS y JavaScript:** estructura, presentación y comportamiento del frontend.
+- **PHP, Python, Java u otros lenguajes:** implementación del backend.
+- **SQL y NoSQL:** almacenamiento y consulta de datos.
+- **Sesiones, cookies y tokens:** mantenimiento del estado e identidad del usuario.
+
+Comprender cómo se conectan estos componentes permite identificar puntos donde la confianza en una entrada, una sesión o una configuración puede convertirse en una vulnerabilidad.
+
+#### Vulnerabilidades comunes
+
+**Injection**
+
+Las vulnerabilidades de inyección aparecen cuando datos controlados por un usuario se interpretan como parte de un comando o consulta sin las validaciones y protecciones adecuadas.
+
+- **SQL injection:** la entrada del usuario altera una consulta a la base de datos. Puede comprometer la confidencialidad, integridad o disponibilidad de la información, dependiendo del contexto y los privilegios.
+- **Command injection:** la entrada consigue influir en comandos ejecutados por el sistema operativo del servidor.
+
+El problema no es simplemente que exista un campo de entrada, sino que la aplicación combine datos no confiables con intérpretes sin mecanismos como consultas parametrizadas, APIs seguras o validación apropiada.
+
+**Authentication & Session Management**
+
+Las debilidades de autenticación pueden permitir accesos no autorizados incluso cuando el resto de la aplicación parece bien protegido.
+
+Algunos ejemplos son:
+
+- Políticas de contraseñas débiles.
+- Gestión incorrecta de tokens de sesión.
+- Sesiones que no se invalidan adecuadamente.
+- Ausencia de controles contra ataques automatizados.
+- Mecanismos que permiten bypass de autenticación.
+
+También hay que distinguir autenticación de autorización: demostrar quién es el usuario no significa que deba tener acceso a todos los recursos.
+
+Durante las pruebas se debe evaluar tanto la posibilidad de abusar del mecanismo como el impacto que tendría ese abuso.
+
+**Cross-Site Scripting**
+
+XSS ocurre cuando una aplicación incorpora datos controlados por un atacante en contenido que el navegador de otra persona interpreta como código ejecutable.
+
+Puede permitir acciones como:
+
+- Ejecutar JavaScript en el contexto de la aplicación.
+- Actuar con los privilegios de la víctima.
+- Robar información accesible desde su navegador.
+- Manipular el contenido que visualiza.
+- Intentar secuestrar sesiones o capturar credenciales.
+
+La protección depende del contexto de salida: no basta con aplicar un filtro genérico. Se requieren mecanismos como output encoding, sanitización cuando corresponda y políticas de seguridad bien configuradas.
+
+#### Herramientas y habilidades
+
+|Recurso|Utilidad|
+|---|---|
+|Burp Suite|Interceptar, modificar y analizar tráfico HTTP/S|
+|OWASP ZAP|Proxy de pruebas y análisis de seguridad web|
+|Browser Developer Tools|Examinar DOM, JavaScript, almacenamiento, cookies y peticiones|
+|Python|Automatizar pruebas, procesar datos y desarrollar herramientas propias|
+
+Burp Suite Professional y OWASP ZAP son opciones habituales, pero la herramienta no sustituye el análisis. Hay que saber interpretar una petición, reconocer parámetros, comprender la respuesta y diseñar pruebas que confirmen o descarten una hipótesis.
+
+Las Developer Tools permiten observar el comportamiento del lado del cliente. Sin embargo, los controles implementados únicamente en JavaScript no deben considerarse una barrera de seguridad si el servidor no valida también las operaciones.
+
+El scripting ayuda a automatizar tareas repetitivas y crear pruebas específicas. Python es especialmente popular por su facilidad de uso y la cantidad de bibliotecas disponibles, pero sigue siendo necesario entender qué hace cada script antes de ejecutarlo.
+
+#### Consideraciones legales y éticas
+
+Toda prueba debe realizarse con autorización explícita y dentro del alcance acordado.
+
+Esto implica:
+
+- Probar únicamente aplicaciones y funciones autorizadas.
+- Respetar exclusiones y ventanas de prueba.
+- Evitar daños a la aplicación, sus datos o sus usuarios.
+- No acceder a información real más allá de lo necesario para demostrar el hallazgo.
+- Seguir los procedimientos de comunicación y divulgación responsable.
+
+Una vulnerabilidad encontrada fuera del alcance no se convierte automáticamente en una autorización para explotarla. Debe notificarse y esperar las instrucciones correspondientes.
+
+#### Objetivo profesional
+
+El propósito no es coleccionar vulnerabilidades ni demostrar cuánto daño podría causarse. Es ayudar a la organización a mejorar su postura de seguridad.
+
+Por eso, un buen pentester debe entregar:
+
+- Hallazgos validados.
+- Evidencia suficiente sin exponer datos innecesarios.
+- Explicación clara del impacto.
+- Pasos de reproducción controlados.
+- Recomendaciones concretas de remediación.
+- Orientación para prevenir problemas similares.
+
+### Network Security Testing (13/21)
+
+El `network security penetration testing` evalúa de forma sistematica la seguridad de una infraestructura de red mediante una simulación controlada de ataques reales. Su objetivo es identificar debilidades, validar su impacto y mostrar cómo podrían afectar a los sistemas y datos de la organización.
+
+Antes de ejecutar herramientas es necesario comprender la arquitectura de la red y la forma en que se comunican sus componentes.
+
+#### Componentes de la red
+
+Una red puede incluir:
+
+- Routers.
+- Switches.
+- Firewalls.
+- Servidores.
+- Endpoints.
+- Controladores de dominio.
+- Dispositivos inalámbricos.
+- Sistemas de seguridad y monitoreo.
+
+Cada componente puede contener vulnerabilidades, pero el riesgo no depende únicamente del dispositivo aislado. También importan sus configuraciones, relaciones de confianza, rutas de comunicación y controles de acceso.
+
+Una debilidad aparentemente limitada puede volverse crítica si permite alcanzar otros segmentos o sistemas de mayor valor.
+
+#### Vulnerabilidades comunes
+
+|Vulnerabilidad|Descripción|
+|---|---|
+|Misconfigured Services|Servicios mal configurados, credenciales por defecto o puertos innecesarios que amplían la superficie de ataque|
+|Unpatched Systems|Sistemas y aplicaciones desactualizados con vulnerabilidades conocidas|
+|Weak Authentication|Contraseñas débiles, ausencia de MFA o almacenamiento inseguro de credenciales|
+|Insecure Protocols|Uso de protocolos antiguos o sin cifrado, como FTP, Telnet o HTTP, cuando existen alternativas seguras|
+|Network Segmentation Issues|Separación insuficiente entre zonas de seguridad, facilitando el movimiento lateral|
+|Exposed Management Interfaces|Interfaces administrativas accesibles desde redes no autorizadas o desde internet|
+|Missing Security Controls|Ausencia o configuración inadecuada de firewalls, IDS/IPS y controles de acceso|
+
+Un puerto abierto no constituye por sí solo una vulnerabilidad. Debe analizarse qué servicio expone, si es necesario, cómo está configurado y quién puede acceder a él.
+
+#### Proceso de evaluación
+
+**1. Recolección de información**
+
+Se reúnen rangos IP, dominios, nombres de sistemas y otros datos relevantes.
+
+- **Métodos pasivos:** registros públicos, OSINT y documentación autorizada.
+- **Métodos activos:** interacción directa con la red mediante descubrimiento y escaneos.
+
+Esta fase permite construir una visión inicial del entorno antes de intentar interactuar con servicios específicos.
+
+**2. Mapeo y enumeración**
+
+Herramientas como Nmap ayudan a identificar:
+
+- Hosts activos.
+- Puertos abiertos.
+- Servicios expuestos.
+- Versiones y tecnologías.
+- Posibles rutas de comunicación.
+
+El resultado es un mapa inicial de la superficie de ataque. Después se debe profundizar en los servicios relevantes en lugar de tratar todos los hallazgos como si tuvieran el mismo riesgo.
+
+**3. Análisis de vulnerabilidades**
+
+Se buscan debilidades en los sistemas y servicios identificados. Nessus, OpenVAS y otros escáneres pueden detectar vulnerabilidades conocidas, pero sus resultados deben revisarse manualmente.
+
+La validación permite:
+
+- Confirmar que el hallazgo es real.
+- Descartar falsos positivos.
+- Comprobar si la vulnerabilidad aplica a la versión y configuración presentes.
+- Determinar sus condiciones de explotación.
+- Evaluar su impacto dentro del entorno concreto.
+
+**4. Explotación controlada**
+
+Cuando está autorizado, se prueba si una debilidad puede utilizarse para obtener acceso o demostrar un impacto concreto.
+
+Por ejemplo, un servicio desactualizado podría requerir investigar vulnerabilidades específicas, mientras que un servicio FTP podría necesitar revisar configuraciones como el acceso anónimo.
+
+Frameworks como Metasploit pueden facilitar estas pruebas, pero comprender la vulnerabilidad sigue siendo esencial. Ejecutar un exploit sin conocer su funcionamiento puede causar daños o producir resultados difíciles de interpretar.
+
+**5. Post-explotación**
+
+Si se obtiene acceso, se evalúa hasta dónde podría llegar un atacante:
+
+- Privilegios disponibles.
+- Posibilidad de escalada.
+- Sistemas accesibles.
+- Relaciones de confianza.
+- Rutas de movimiento lateral.
+- Recursos sensibles expuestos.
+
+Estas actividades deben mantenerse dentro del alcance y evitar afectar la disponibilidad, integridad o confidencialidad más allá de lo necesario para demostrar el riesgo.
+
+**6. Documentación**
+
+Se registran las acciones, resultados y evidencias obtenidas durante todo el proceso. Esto permite reconstruir las cadenas de ataque y explicar al cliente no solo qué se comprometió, sino cómo fue posible y qué debe corregirse.
+
+#### Herramientas y tecnologías
+
+|Categoría|Herramientas|Propósito|
+|---|---|---|
+|Network Mapping|Nmap|Descubrimiento de hosts, puertos y servicios|
+|Vulnerability Scanning|Nessus, OpenVAS|Identificación de vulnerabilidades conocidas|
+|Exploitation|Metasploit Framework|Desarrollo y ejecución controlada de exploits|
+|Packet Analysis|Wireshark|Captura y análisis de tráfico|
+|Password Security|John the Ripper, Hashcat|Evaluación autorizada de la resistencia de contraseñas y hashes|
+|Wireless Testing|Aircrack-ng|Evaluación de redes inalámbricas|
+
+Las herramientas deben seleccionarse según el objetivo y las limitaciones de la prueba ,un escáner o herramienta más agresiva no necesariamente produce un mejor resultado.
+
+#### Protocolos de red
+
+Es importante comprender protocolos como lo puedn ser:
+
+- TCP/IP.
+- UDP.
+- ICMP.
+- HTTP.
+- FTP.
+- SSH.
+
+Cada protocolo tiene su proposito, comportamientos y riesgos distintos. Conocer su funcionamiento nos permite interpretar escaneos, analizar tráfico y distinguir entre un comportamiento normal y una posible debilidad.
+
+#### Wireless network testing
+
+Las pruebas inalámbricas son un área especializada del network testing y pueden ser o pueden incluir algunas d las siguientes:
+
+- Evaluación de cifrado WEP, WPA, WPA2 o WPA3.
+- Revisión de mecanismos de autenticación.
+- Identificación de configuraciones débiles.
+- Detección de rogue access points.
+- Análisis de la separación entre redes inalámbricas y recursos internos.
+
+Suites de herramientas como Aircrack-ng pueden apoyar estas pruebas, siempre sobre redes propias o explícitamente autorizadas.
+
+#### Errores frecuentes
+
+- Apresurar la fase de reconocimiento y pasar por alto información importante.
+- Confiar ciegamente en escáneres automatizados .
+- No validar manualmente los hallazgos.
+- Ejecutar exploits sin comprender su comportamiento.
+- Trabajar aislado y no mantener comunicación con el cliente.
+- No notificar oportunamente los hallazgos críticos.
+- Documentar únicamente los éxitos y omitir intentos fallidos o falsos positivos.
+
+Los intentos fallidos son importatnes porque aportan contexto nos muestran qué se evaluó, qué controles impidieron el ataque y qué áreas podrían requerir otra revisión.
+
+### Cloud Security Testing (14/21)
+
+El cloud security penetration testing evalúa vulnerabilidades y debilidades en infraestructuras, plataformas y aplicaciones desplegadas en la nube. Aunque comparte fundamentos con otras formas de pentesting, exige comprender los modelos de servicio, la gestión de identidades y las políticas del proveedor cloud.
+
+La nube no elimina la responsabilidad de configurar correctamente los recursos: cambia qué componentes administra el proveedor y cuáles quedan bajo responsabilidad del cliente.
+
+#### Modelos de servicio
+
+|Modelo|Qué proporciona principalmente|Enfoque general de las pruebas|
+|---|---|---|
+|IaaS|Infraestructura como VMs, redes y almacenamiento|Sistemas, redes, almacenamiento, configuraciones e IAM|
+|PaaS|Plataforma de desarrollo y ejecución|Frameworks, bases de datos, configuraciones de plataforma y aplicaciones|
+|SaaS|Aplicación administrada como servicio|Seguridad de la aplicación, identidades, permisos y protección de datos|
+
+Cada modelo distribuye las responsabilidades de forma diferente. Por eso no se puede trasladar exactamente la misma metodología de un entorno on-premises a todos los servicios cloud.
+
+#### Diferencias frente al pentesting tradicional
+
+**Modelo de responsabilidad compartida**
+
+El proveedor y el cliente se reparten las responsabilidades de seguridad. La división depende del servicio utilizado.
+
+El pentester debe identificar:
+
+- Qué componentes pertenecen al cliente.
+- Qué componentes administra el proveedor.
+- Qué pruebas autoriza el cliente.
+- Qué actividades permite la política de uso aceptable del proveedor.
+- Qué recursos están expresamente fuera del alcance.
+
+La autorización del cliente no sustituye las reglas del proveedor cloud. Ambas deben revisarse antes de probar.
+
+**Naturaleza dinámica**
+
+Los recursos cloud pueden crearse, modificarse o eliminarse automáticamente. Autoscaling, despliegues continuos e Infrastructure as Code pueden hacer que el entorno cambie durante el assessment.
+
+Esto obliga a registrar con precisión qué recursos existían, cómo estaban configurados y cuándo se evaluaron.
+
+**Identidad y controles de acceso**
+
+Los entornos cloud suelen depender fuertemente de IAM, roles, políticas, tokens y federación de identidades. Una configuración excesivamente permisiva puede tener un impacto equivalente o mayor al de una vulnerabilidad en una VM.
+
+#### Habilidades necesarias
+
+- Conocimiento de AWS, Azure o Google Cloud, según el entorno.
+- Comprensión de IAM y controles de acceso.
+- Familiaridad con funciones de seguridad y herramientas nativas.
+- Conocimiento de configuraciones incorrectas frecuentes.
+- Infrastructure as Code y automatización.
+- Contenedores como Docker y Kubernetes.
+- Seguridad de APIs.
+- Seguridad de aplicaciones web.
+- Fundamentos de redes, sistemas operativos y scripting.
+
+No todas las pruebas cloud requieren explotación tradicional. Muchas debilidades importantes surgen de permisos, configuraciones, exposición pública o relaciones de confianza entre servicios.
+
+#### Componentes de un cloud penetration test
+
+**1. Reconocimiento y enumeración**
+
+Se identifican los recursos incluidos en el alcance:
+
+- Servicios activos.
+- Buckets y otros mecanismos de almacenamiento.
+- Bases de datos.
+- VMs y contenedores.
+- Funciones serverless.
+- APIs.
+- Identidades, roles y políticas.
+
+Las herramientas de enumeración ayudan a construir el inventario, pero sus resultados deben interpretarse considerando el contexto del entorno.
+
+**2. Pruebas de controles de acceso**
+
+Se revisa la implementación de IAM y los mecanismos de autenticación:
+
+- Roles excesivamente permisivos.
+- Políticas con privilegios innecesarios.
+- Security groups mal configurados.
+- Autenticación débil.
+- Relaciones de confianza que podrían facilitar escalada de privilegios.
+
+El principio de mínimo privilegio sirve como referencia: cada identidad debería tener únicamente los permisos necesarios para su función.
+
+**3. Configuration assessment**
+
+Se examinan los servicios en busca de configuraciones inseguras, por ejemplo:
+
+- Almacenamiento accesible públicamente sin justificación.
+- Bases de datos sin cifrado.
+- Servicios expuestos innecesariamente.
+- Configuraciones predeterminadas inseguras.
+- Recursos sin las restricciones de acceso apropiadas.
+
+La configuración debe evaluarse según su propósito: que un recurso sea público no implica automáticamente una vulnerabilidad si fue diseñado para publicar contenido no sensible.
+
+**4. Network security testing**
+
+Se revisan los componentes de red virtual:
+
+- VPCs y redes virtuales.
+- Subredes.
+- Security groups.
+- Network ACLs.
+- Reglas de enrutamiento.
+- Exposición de servicios.
+- Segmentación entre entornos y cargas de trabajo.
+
+El objetivo es determinar si las reglas limitan adecuadamente el acceso y reducen las posibilidades de movimiento lateral.
+
+**5. Data security testing**
+
+Se evalúan los mecanismos destinados a proteger la información:
+
+- Cifrado en reposo y en tránsito.
+- Gestión de llaves.
+- Controles de acceso a datos.
+- Data Loss Prevention (DLP).
+- Protección de backups y snapshots.
+- Registro y monitoreo de accesos.
+
+No es necesario extraer datos sensibles reales para demostrar todos los hallazgos. La evidencia debe limitarse a lo requerido por el engagement.
+
+**6. Application security testing**
+
+Las aplicaciones cloud-native también pueden contener vulnerabilidades tradicionales. Se revisan:
+
+- Código y lógica de negocio.
+- APIs.
+- Autenticación y autorización.
+- Manejo de secretos.
+- Integración con otros servicios cloud.
+- Permisos asignados a las aplicaciones.
+
+Una aplicación puede ser segura de forma aislada y volverse vulnerable por los permisos o recursos a los que tiene acceso.
+
+#### Vulnerabilidades frecuentes
+
+- Buckets o almacenamiento mal configurado que expone información.
+- Permisos excesivos y políticas IAM inadecuadas.
+- APIs inseguras que permiten acceso no autorizado o exposición de datos.
+- Logging y monitoreo insuficientes.
+- Contenedores ejecutados como root.
+- Imágenes base desactualizadas.
+- Segmentación de red deficiente.
+- Security groups demasiado permisivos.
+- Ausencia de cifrado en reposo o en tránsito.
+- Secretos expuestos en código, configuraciones o pipelines.
+
+La falta de logging no siempre concede acceso por sí misma, pero dificulta detectar, investigar y responder a incidentes, por lo que también representa un riesgo de seguridad.
+
+#### Herramientas y tecnologías
+
+|Categoría|Ejemplos|Uso|
+|---|---|---|
+|Evaluación nativa|Amazon Inspector, Azure Security Center|Evaluación de recursos y postura dentro del ecosistema del proveedor|
+|Auditoría cloud|CloudSploit, ScoutSuite, Prowler|Revisión automatizada de configuraciones|
+|Seguridad de contenedores|Clair, Trivy, Anchore|Análisis de imágenes y vulnerabilidades|
+|Pruebas de APIs|Postman, Burp Suite|Inspección y prueba de peticiones, autenticación y controles de acceso|
+|Herramientas tradicionales|Nmap, Metasploit y scripts|Enumeración y pruebas autorizadas cuando sean compatibles con las políticas aplicables|
+
+Las herramientas automatizadas ayudan a revisar muchos recursos, pero no comprenden ni tienen criterio por sí solas acerca de la lógica del negocio ni el propósito de cada configuración. Los hallazgos deben validarse antes de reportarlos.
+
+### Physical Security Testing (15/21)
+
+El physical security penetration testing evalúa la eficacia de los controles físicos, las barreras y los procedimientos que protegen las instalaciones y los activos de una organización.
+
+Su objetivo es identificar brechas que podrían permitir a un atacante eludir los controles y simular un acceso físico no autorizado. Estas pruebas se realizan con autorización explícita: el pentester no obtiene permiso para entrar donde quiera, sino para evaluar únicamente los escenarios definidos en el alcance.
+
+#### Componentes de la seguridad física
+
+El assessment puede abarcar:
+
+- Perímetro del edificio.
+- Cercas, puertas, portones y muros.
+- Ventanas y otros puntos de entrada.
+- Security checkpoints.
+- Áreas restringidas.
+- Ubicaciones donde se almacenan activos sensibles.
+- Sistemas de vigilancia y detección de intrusos.
+- Personal de seguridad y recepción.
+- Procedimientos para visitantes y empleados.
+
+La seguridad depende tanto de los dispositivos instalados como de su configuración, mantenimiento y aplicación práctica por parte del personal.
+
+#### Evaluación del perímetro exterior
+
+La revisión externa examina las barreras que delimitan la instalación y sus posibles puntos débiles.
+
+Esto puede incluir:
+
+- Estado y cobertura de cercas, muros y portones.
+- Iluminación de accesos y zonas exteriores.
+- Ubicación y cobertura de cámaras.
+- Posibles puntos ciegos.
+- Sistemas de detección de intrusos.
+- Entradas secundarias o menos vigiladas.
+- Áreas que podrían facilitar un acercamiento no detectado.
+
+Una cámara instalada no garantiza cobertura efectiva: también importan su orientación, visibilidad, mantenimiento y la capacidad de respuesta ante lo que registra.
+
+#### Sistemas de control de acceso
+
+Los controles de acceso pueden incluir:
+
+- Tarjetas y key cards.
+- Lectores biométricos.
+- PIN pads.
+- Cerraduras mecánicas.
+- Torniquetes y puertas controladas.
+- Sistemas de gestión de visitantes.
+
+El pentester evalúa tanto la tecnología como su implementación. Una cerradura robusta pierde valor si la puerta queda abierta, el marco es débil o el personal permite el paso sin verificar la identidad.
+
+También se revisan riesgos como tailgating, puertas mal aseguradas, credenciales compartidas y procedimientos inconsistentes para visitantes.
+
+#### Personal y procedimientos
+
+Los guardias, recepcionistas y demás empleados forman parte del sistema de seguridad.
+
+Durante un assessment autorizado se puede evaluar:
+
+- Cumplimiento de los procedimientos.
+- Verificación de credenciales.
+- Gestión de visitantes.
+- Respuesta ante actividad sospechosa.
+- Aplicación uniforme de las políticas.
+- Capacidad para escalar incidentes.
+
+La ingeniería social puede utilizarse para comprobar estos controles, pero debe seguir reglas claras. El objetivo es mejorar los procesos y la formación, no humillar a los empleados ni exponerlos públicamente.
+
+#### Metodología y enfoque
+
+**1. Recolección de información**
+
+Se utiliza OSINT y documentación autorizada para comprender la instalación. Las fuentes pueden incluir registros públicos, imágenes satelitales, sitios corporativos y redes sociales.
+
+La información recolectada debe limitarse a lo necesario y manejarse respetando la privacidad de las personas.
+
+**2. Observación**
+
+Con la autorización correspondiente, se documentan aspectos como:
+
+- Ubicación de cámaras.
+- Puntos de entrada.
+- Patrones generales de vigilancia.
+- Horarios de mayor o menor actividad.
+- Variaciones en los controles durante el día.
+- Comportamiento de los procedimientos de acceso.
+
+Realizar observaciones en distintos horarios puede mostrar diferencias que no serían visibles en una sola visita.
+
+**3. Pruebas controladas**
+
+El Statement of Work y las RoE deben definir qué técnicas están permitidas. Dependiendo del engagement, pueden evaluarse escenarios como:
+
+- Manipulación de cerraduras.
+- Clonación de tarjetas de acceso.
+- Tailgating.
+- Ingeniería social.
+- Evasión de controles de visitantes.
+
+No todas las técnicas son apropiadas para todas las instalaciones. Deben considerarse los riesgos para las personas, la propiedad, la continuidad del negocio y la privacidad.
+
+**4. Documentación**
+
+Se registran tanto los intentos exitosos como los fallidos:
+
+- Fecha y hora.
+- Área evaluada.
+- Técnica autorizada utilizada.
+- Resultado.
+- Evidencia obtenida.
+- Controles que funcionaron.
+- Impacto potencial.
+- Recomendaciones de mejora.
+
+Los intentos fallidos también son útiles porque muestran qué controles resistieron la prueba y bajo qué condiciones.
+
+#### Técnicas habituales
+
+**Ingeniería social**
+
+El tester puede simular el rol de un visitante legítimo para comprobar si el personal verifica identidad, autorización y propósito de la visita.
+
+El escenario debe estar previamente aprobado. No se justifica cualquier engaño por el hecho de que exista un pentest físico.
+
+**Evaluación de cerraduras**
+
+Se analiza el tipo de cerradura, su instalación y su resistencia frente a técnicas de bypass autorizadas.
+
+La manipulación de cerraduras debe realizarla personal competente, con permiso escrito y considerando la posibilidad de dañar el mecanismo o activar una respuesta de seguridad.
+
+**Sistemas electrónicos**
+
+La seguridad física moderna integra componentes electrónicos que también pueden evaluarse:
+
+- Tarjetas RFID y mecanismos de clonación.
+- Lectores y paneles de control.
+- Integración entre sistemas de acceso y vigilancia.
+- Protección de controladores y dispositivos.
+- Respuesta ante fallos o pérdida de comunicación.
+
+El objetivo no es únicamente abrir una puerta, sino comprender qué combinación de debilidades técnicas y procedimentales permitiría eludir el control.
+
+#### Consideraciones legales y éticas
+
+Las pruebas físicas requieren especialmente una autorización escrita, un alcance claro y procedimientos de emergencia.
+
+Durante el engagement se debe:
+
+- Respetar las leyes de privacidad.
+- Evitar riesgos para personas y propiedades.
+- No acceder a áreas excluidas.
+- No interferir con servicios críticos.
+- Detener las pruebas cuando lo indiquen las RoE.
+- Proteger la información y evidencias obtenidas.
+
+El tester debe portar la carta de autorización, conocida informalmente como *Get Out of Jail Free letter*. Debe incluir el alcance, la autorización del cliente, los contactos de emergencia y las ventanas de prueba.
+
+Si personal de seguridad o autoridades detienen la actividad, el tester debe actuar con calma, no intentar evadirlos y seguir el procedimiento acordado para verificar el engagement. La carta ayuda a validar la prueba, pero no sustituye la cooperación ni garantiza que cualquier actividad fuera del alcance esté permitida.
+

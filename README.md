@@ -1,10 +1,10 @@
 # 365-days-of-HTB
 
-> 365 días de aprendizaje continuo en hacking ético — write-ups y notas de mi progreso en **Hack The Box Academy** (path: Junior Cybersecurity Analyst)
+> 365 días de aprendizaje continuo en hacking ético  write-ups y notas de mi progreso en **Hack The Box Academy** (path: Junior Cybersecurity Analyst)
 > 
 **Día actual: 50/ 365** 
 
-![Progress](https://img.shields.io/badge/CJA%20path-53.8%25-yellow)
+![Progress](https://img.shields.io/badge/CJA%20path-55%25-yellow)
 
 ## ¿Por qué existe este repo?
 
@@ -23,8 +23,8 @@ Documento mi proceso de aprendizaje en ciberseguridad de forma pública: qué es
 | Introduction to Windows Command Line | COMPLETADO |
 | Web Requests | COMPLETADO |
 | Introduction to Web Applications | COMPLETADO |
-| Introduction to Penetration Testing | 🔵 en progreso (52.38%) |
-**Path general: 53.8% completado**
+| Introduction to Penetration Testing | 🔵 en progreso (71.43%) |
+**Path general: 55% completado**
 
 ## Estructura
 ```
@@ -32,7 +32,7 @@ Documento mi proceso de aprendizaje en ciberseguridad de forma pública: qué es
 ├── .github/          # GitHub Actions (actualización de progreso)
 ├── Academy/          # Notas teóricas por módulo (CJA)
 ├── Cheatsheets/      # Referencia rápida por stack
-├── Machines/         # Write-ups de máquinas (Starting Point: tier-0 y tier-1)
+├── Machines/         # Write-ups de máquinas (Starting Point: tier-0, tier-1 y tier-03)
 ├── scripts/          # Automatización (act-progreso.sh)
 └── README.md
 ```
