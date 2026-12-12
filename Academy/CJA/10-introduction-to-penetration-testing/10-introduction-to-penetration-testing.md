@@ -1747,3 +1747,941 @@ El tester debe portar la carta de autorización, conocida informalmente como *Ge
 
 Si personal de seguridad o autoridades detienen la actividad, el tester debe actuar con calma, no intentar evadirlos y seguir el procedimiento acordado para verificar el engagement. La carta ayuda a validar la prueba, pero no sustituye la cooperación ni garantiza que cualquier actividad fuera del alcance esté permitida.
 
+### Social Engineering (16/21)
+
+La ingeniería social se centra en el elemento humano de la ciberseguridad. Mientras que un exploit técnico aprovecha debilidades en sistemas o aplicaciones, la ingeniería social manipula comportamientos, emociones y relaciones de confianza para conseguir información o acceso.
+
+Es una de las áreas más sensibles del penetration testing porque involucra directamente a personas. Una prueba mal planteada puede generar consecuencias legales, afectar la moral de los empleados y deteriorar la confianza dentro de la organización.
+
+Por eso no basta con que un escenario funcione: también debe estar autorizado, ser proporcional y ejecutarse con medidas que eviten daños psicológicos, exposición innecesaria de información personal y represalias contra los participantes.
+
+#### Principios psicológicos
+
+|Principio|Cómo puede ser aprovechado|
+|---|---|
+|Autoridad|Las personas pueden obedecer sin cuestionar a alguien que aparenta ser un directivo, técnico o responsable|
+|Urgencia|La presión por actuar rápidamente reduce el tiempo disponible para verificar una solicitud|
+|Miedo|La preocupación por consecuencias negativas puede dificultar el pensamiento crítico|
+|Curiosidad|El interés por conocer algo puede motivar clics, apertura de archivos o uso de dispositivos desconocidos|
+|Confianza|Una relación o identidad creíble puede hacer que una solicitud parezca legítima|
+
+Estos principios no significan que las personas sean irracionales o “el eslabón débil” por defecto. Muchas veces responden a señales que en otros contextos son normales y necesarias para trabajar.
+
+El assessment debe evaluar el conjunto de procesos, verificaciones, cultura y controles que permite o impide el abuso, no limitarse a señalar quién “cayó”.
+
+#### Técnicas comunes
+
+**Phishing**
+
+Consiste en mensajes engañosos que aparentan proceder de una fuente legítima. Buscan que el destinatario revele información o realice una acción perjudicial.
+
+En un assessment deben definirse previamente los canales, destinatarios, contenido permitido, datos que pueden recolectarse y condiciones de finalización.
+
+**Spear phishing**
+
+Es una variante dirigida a personas o grupos concretos. Utiliza contenido personalizado a partir de información investigada sobre el objetivo.
+
+Su carácter personalizado puede hacerlo más convincente, pero también aumenta la necesidad de controlar el uso de información personal y evitar escenarios excesivamente invasivos.
+
+**Pretexting**
+
+Consiste en construir un escenario o identidad ficticia para justificar una solicitud de información o acceso.
+
+El pretexto suele apoyarse en investigación previa para resultar coherente. En una prueba profesional, el escenario debe estar documentado y aprobado antes de utilizarse.
+
+**Baiting**
+
+Aprovecha la curiosidad mediante objetos, archivos o dispositivos que la víctima podría querer examinar. Un ejemplo clásico es el uso de dispositivos USB abandonados.
+
+En un assessment deben emplearse artefactos controlados y seguros, sin introducir malware real ni poner en riesgo los sistemas de la organización.
+
+**Ingeniería social física**
+
+Busca eludir controles de acceso físico mediante técnicas como:
+
+- Tailgating.
+- Suplantación de visitantes o trabajadores.
+- Pretextos relacionados con entregas o mantenimiento.
+- Uso de credenciales ficticias autorizadas para la prueba.
+
+Puede requerir combinar varias técnicas, pero siempre dentro de los escenarios aprobados. Si surge riesgo para una persona o para la operación, la prueba debe detenerse.
+
+#### Realización de un assessment
+
+**1. Reconocimiento**
+
+Se estudia el entorno autorizado para comprender:
+
+- Estructura organizativa.
+- Roles relevantes.
+- Procesos internos.
+- Canales de comunicación.
+- Prácticas de seguridad existentes.
+- Contexto en el que se desarrollarán los escenarios.
+
+Las fuentes OSINT pueden incluir redes sociales, sitios corporativos, redes profesionales, registros públicos y publicaciones del sector.
+
+Recolectar información públicamente accesible no elimina las obligaciones de privacidad. Solo debe utilizarse la información necesaria y permitida para el assessment.
+
+**2. Diseño de escenarios**
+
+Los escenarios se construyen según los objetivos y riesgos de la organización.
+
+Deben ser:
+
+- Realistas y representativos de amenazas relevantes.
+- Suficientemente desafiantes para evaluar los controles.
+- Proporcionales al propósito del engagement.
+- Adecuados al contexto de los participantes.
+- Diseñados para minimizar daños y exposición de datos.
+
+Un escenario más cruel, invasivo o vergonzoso no es necesariamente una mejor prueba.
+
+**3. Autorización y planificación**
+
+Antes de ejecutar cualquier actividad deben documentarse y aprobarse:
+
+- Objetivos.
+- Alcance y exclusiones.
+- Personas o grupos incluidos.
+- Escenarios y canales.
+- Identidades o pretextos permitidos.
+- Datos que podrían obtenerse.
+- Medidas para proteger esa información.
+- Contactos de emergencia.
+- Criterios para detener la prueba.
+- Procedimiento de notificación y cierre.
+
+La autorización escrita funciona como protección legal y como marco para mantener el assessment controlado y profesional.
+
+**4. Ejecución y documentación**
+
+Durante la prueba se registran las acciones y resultados sin recolectar más información de la necesaria.
+
+La documentación debe distinguir:
+
+- Qué ocurrió realmente.
+- Qué controles funcionaron.
+- Qué oportunidades de verificación existían.
+- Qué factores facilitaron el resultado.
+- Qué impacto podría tener un ataque real.
+
+El análisis debe centrarse en mejorar los controles, no en elaborar rankings públicos de empleados que acertaron o fallaron.
+
+#### Consideraciones éticas
+
+La ingeniería social puede producir efectos que un escáner técnico no genera:
+
+- Malestar psicológico.
+- Sensación de traición o humillación.
+- Exposición de información personal.
+- Pérdida de confianza entre compañeros.
+- Deterioro de la relación con la dirección o seguridad.
+- Temor a represalias laborales.
+
+Por eso el pentester debe:
+
+- Proteger la información obtenida.
+- Limitar quién puede acceder a los resultados individuales.
+- Evitar escenarios que exploten temas personales innecesariamente.
+- Revelar su identidad y detener la prueba si la situación puede volverse peligrosa.
+- Comunicar los resultados con lenguaje objetivo y no acusatorio.
+- Apoyar un debrief que refuerce el aprendizaje.
+
+La organización también debe establecer mecanismos de apoyo para los empleados afectados y evitar que el assessment se utilice como excusa para castigar o ridiculizar.
+
+### Mobile Security Testing (17/21)
+
+El mobile security testing evalúa la seguridad de aplicaciones, dispositivos y servicios utilizados en entornos móviles. Es especialmente importante cuando estos dispositivos acceden a datos corporativos, información de clientes o sistemas internos.
+
+Su relevancia ha aumentado por:
+
+- **BYOD:** dispositivos personales que acceden a recursos empresariales.
+- **Trabajo remoto:** más conexiones móviles a redes y servicios corporativos.
+- **Coste de las brechas:** multas, consecuencias legales y daño reputacional.
+- **Compliance:** requisitos de privacidad y protección de datos.
+- **Amenazas:** malware, phishing y vulnerabilidades específicas de plataformas móviles.
+
+Las organizaciones necesitan combinar políticas de uso, gestión de dispositivos, configuraciones seguras y evaluaciones periódicas sin obstaculizar innecesariamente el trabajo.
+
+#### Superficie de ataque móvil
+
+Una aplicación móvil no es únicamente el software instalado en el teléfono. También puede interactuar con APIs, backends, servicios cloud, otros componentes del sistema y hardware del dispositivo.
+
+Áreas importantes:
+
+- Almacenamiento local de datos.
+- Comunicación con servicios remotos.
+- Inter-Process Communication (IPC).
+- Permisos de la aplicación.
+- Componentes expuestos por la plataforma.
+- Uso de cámara, micrófono, ubicación y otros sensores.
+- Mecanismos de seguridad de Android o iOS.
+- Autenticación y autorización en el backend.
+
+Estas interacciones crean riesgos distintos a los de una aplicación de escritorio o web tradicional. Por ejemplo, un backend puede estar bien protegido mientras la aplicación almacena tokens sin protección en el dispositivo.
+
+#### Preparación del entorno de pruebas
+
+El entorno puede incluir dispositivos físicos, emuladores o simuladores, según las necesidades del assessment.
+
+- En Android es útil disponer de dispositivos rooted y non-rooted.
+- En iOS puede ser beneficioso contar con dispositivos jailbroken y non-jailbroken, aunque no siempre sea necesario.
+- Los dispositivos de prueba deben separarse de cuentas y datos personales.
+
+Herramientas habituales:
+
+|Categoría|Ejemplos|Uso|
+|---|---|---|
+|Interacción con Android|Android Debug Bridge (ADB)|Instalación, depuración, logs y comunicación con el dispositivo|
+|Reverse engineering|JADX, Ghidra|Análisis de aplicaciones y código|
+|Análisis de red|Burp Suite|Intercepción y estudio de comunicaciones HTTP/S|
+|Depuración|Herramientas específicas de cada plataforma|Observación y diagnóstico del comportamiento|
+|Análisis dinámico|Frida, Objection|Instrumentación y evaluación de la aplicación en ejecución|
+
+ADB es una herramienta de comunicación y depuración, no una solución MDM. La gestión de flotas y políticas empresariales corresponde a plataformas de Mobile Device Management.
+
+#### Android Security Testing
+
+Una aplicación Android se distribuye normalmente como un **APK**, que contiene código, recursos y el archivo manifest.
+
+El **AndroidManifest.xml** es especialmente relevante porque declara:
+
+- Permisos solicitados.
+- Componentes de la aplicación.
+- Componentes exportados.
+- Configuraciones de seguridad.
+- Requisitos y capacidades utilizadas.
+
+Revisarlo permite construir una primera visión de la superficie de ataque antes de ejecutar la aplicación.
+
+**Análisis estático**
+
+Consiste en examinar el paquete y su contenido sin depender de su ejecución.
+
+Puede ayudar a identificar:
+
+- Credenciales o secretos hardcodeados.
+- Prácticas inseguras de almacenamiento.
+- Componentes expuestos.
+- Configuraciones incorrectas.
+- Problemas en la lógica.
+- Uso inseguro de criptografía.
+- Endpoints y servicios con los que se comunica.
+
+JADX permite descompilar el APK y obtener una representación legible del código Java/Kotlin. Esa representación facilita el análisis, pero no siempre reproduce exactamente el código fuente original.
+
+**Análisis dinámico**
+
+Consiste en ejecutar la aplicación y observar su comportamiento:
+
+- Tráfico de red.
+- Operaciones sobre el sistema de archivos.
+- Uso de permisos.
+- Comunicación entre componentes.
+- Manejo de sesiones.
+- Comportamiento de funciones en runtime.
+
+Frida permite instrumentar funciones y modificar su comportamiento durante las pruebas. Esto ayuda a comprender cómo se implementan los controles, pero debe utilizarse únicamente en aplicaciones y entornos autorizados.
+
+#### iOS Security Testing
+
+iOS utiliza un modelo más restrictivo que Android, pero eso no vuelve inmunes a sus aplicaciones.
+
+Sus aplicaciones se distribuyen como archivos **IPA**. Los paquetes procedentes de la App Store suelen estar cifrados, por lo que ciertos análisis pueden requerir obtener una versión autorizada para pruebas o utilizar procedimientos específicos de desencriptado.
+
+El modelo de seguridad de iOS incluye:
+
+- Sandboxing.
+- Code signing.
+- Controles de permisos.
+- Protección de datos.
+- Mecanismos de seguridad implementados en hardware y software.
+
+Áreas que merecen especial atención:
+
+- Uso de Keychain y Data Protection.
+- Implementación de certificate pinning.
+- Almacenamiento local.
+- Manejo de URL schemes.
+- Integración de Touch ID o Face ID.
+- Comunicación con backends.
+- Componentes expuestos e IPC.
+
+Frida y Objection pueden ayudar a evaluar determinados controles en runtime. La autenticación biométrica tampoco debe analizarse únicamente en el dispositivo: el backend debe seguir aplicando autorización correctamente.
+
+#### Vulnerabilidades móviles comunes
+
+**Almacenamiento inseguro**
+
+Puede incluir tokens, información personal o datos empresariales guardados:
+
+- En texto plano.
+- Con cifrado débil o implementado incorrectamente.
+- En ubicaciones accesibles para otras aplicaciones o backups.
+- En logs, cachés o archivos temporales.
+- Junto a claves criptográficas disponibles en el propio cliente.
+
+**Comunicación de red débil**
+
+Algunos problemas frecuentes son:
+
+- Validación incorrecta de certificados SSL/TLS.
+- Certificate pinning mal implementado.
+- Envío de información sensible por canales inseguros.
+- Confianza excesiva en certificados o conexiones controladas por el usuario.
+
+Los ataques Man-in-the-Middle siguen siendo relevantes durante las pruebas, aunque requieren una configuración adecuada debido a los controles de las plataformas.
+
+**Inyecciones del lado del cliente**
+
+Aunque su contexto cambia respecto a una aplicación web, pueden existir:
+
+- SQL injection en bases de datos locales.
+- JavaScript injection en WebViews.
+- Inyecciones mediante componentes o interfaces específicas de la plataforma.
+
+La existencia de una entrada no basta: debe analizarse qué intérprete la procesa, qué privilegios tiene y qué impacto puede alcanzar.
+
+**Problemas de autenticación y autorización**
+
+Una aplicación puede ocultar botones o funciones en el cliente sin que eso impida llamar directamente al backend. Por eso deben revisarse tanto la aplicación como las APIs.
+
+El servidor no debe confiar en que una operación es válida únicamente porque la aplicación móvil afirma que el usuario ya se autenticó.
+
+#### Técnicas avanzadas
+
+Con una base sólida se pueden abordar:
+
+- Análisis de componentes nativos.
+- Revisión de implementaciones criptográficas propias.
+- Evaluación de mecanismos complejos de autenticación.
+- Instrumentación en runtime.
+- Análisis de root o jailbreak detection.
+- Evaluación de anti-debugging.
+- Revisión de validaciones realizadas únicamente en el cliente.
+
+Estas técnicas permiten comprender cómo se comportan los controles, pero no convierten una validación client-side en una barrera de seguridad suficiente.
+
+### Reverse Engineering (18/21)
+
+El reverse engineering consiste en analizar un software, sistema o aplicación para comprender su estructura, componentes y funcionamiento partiendo del producto ya construido.
+
+En forward engineering se parte de requisitos y diseño para crear una solución; en reverse engineering se parte del resultado final y se trabaja hacia atrás para entender cómo fue implementado.
+
+Para un pentester resulta útil cuando:
+
+- No existe código fuente disponible.
+- La documentación es incompleta o inexistente.
+- Se necesita comprender un mecanismo de seguridad.
+- Hay que analizar un protocolo propietario.
+- Se investigan vulnerabilidades en un binario o aplicación móvil.
+- Se estudia el comportamiento de malware en un entorno controlado.
+
+El objetivo no es simplemente obtener código descompilado, sino construir una explicación verificable de cómo funciona el programa.
+
+#### Conocimientos necesarios
+
+**Programación**
+
+Comprender los lenguajes relacionados con la plataforma facilita interpretar la lógica recuperada:
+
+- C/C++ para software nativo y componentes de bajo nivel.
+- Java o Kotlin para Android.
+- Swift para iOS.
+- Otros lenguajes según el objetivo.
+
+No siempre se obtiene el lenguaje original, pero conocer sus estructuras y convenciones ayuda a reconocer patrones.
+
+**Assembly y arquitectura**
+
+Muchos análisis terminan trabajando con instrucciones de bajo nivel. Por eso se necesita comprender:
+
+- Arquitectura del procesador.
+- Registros.
+- Instrucciones.
+- Calling conventions.
+- Direccionamiento de memoria.
+- Funciones y flujo de ejecución.
+
+**Sistemas operativos**
+
+Los programas interactúan constantemente con el sistema operativo. Son importantes conceptos como:
+
+- Gestión de memoria.
+- Procesos e hilos.
+- System calls.
+- Permisos.
+- Carga de ejecutables y bibliotecas.
+- Manejo de archivos y red.
+
+**Desarrollo de software**
+
+Los design patterns, data structures y algorithms permiten reconocer funcionalidades incluso cuando los nombres originales de clases, variables o funciones se han perdido.
+
+**Plataformas móviles y redes**
+
+En Android e iOS también hay que entender sus arquitecturas, sandboxing, code signing, cifrado y mecanismos de protección.
+
+Si la aplicación se comunica con servidores, el conocimiento de protocolos y APIs ayuda a relacionar el comportamiento local con las operaciones remotas.
+
+#### Compilación y ejecución
+
+En un programa nativo, el código fuente puede compilarse a machine code que el procesador ejecuta mediante instrucciones específicas de su arquitectura.
+
+No todos los lenguajes siguen exactamente ese modelo:
+
+- Java y Kotlin suelen producir bytecode para una máquina virtual.
+- Los lenguajes .NET producen Intermediate Language.
+- Algunos lenguajes interpretados ejecutan código mediante un intérprete.
+- Una aplicación puede combinar componentes nativos, gestionados e interpretados.
+
+Por eso las herramientas y el resultado del análisis dependen de la tecnología utilizada. Un descompilador intenta reconstruir una representación de alto nivel, pero normalmente no recupera el código fuente original exacto.
+
+#### Organización de la memoria
+
+|Región o mecanismo|Función general|
+|---|---|
+|Stack|Gestiona llamadas a funciones, contexto de ejecución y variables locales según la arquitectura y calling convention|
+|Heap|Almacena memoria reservada dinámicamente durante la ejecución|
+|Segmento de código|Contiene las instrucciones ejecutables|
+|Segmentos de datos|Almacenan datos globales o estáticos, según su tipo y estado de inicialización|
+
+Comprender esta organización ayuda a seguir el flujo del programa, interpretar operaciones en memoria y analizar vulnerabilidades relacionadas con su manejo.
+
+#### Herramientas
+
+|Categoría|Ejemplos|Propósito|
+|---|---|---|
+|Disassemblers|IDA Pro, Ghidra, Radare2|Traducir machine code a assembly para analizarlo|
+|Debuggers|GDB, WinDbg, x64dbg|Observar ejecución, breakpoints, registros y memoria|
+|Decompilers|dnSpy, ILSpy, JADX|Reconstruir una representación de alto nivel del programa|
+
+**Disassembler:** muestra instrucciones de bajo nivel. Es útil para analizar binarios nativos, aunque la interpretación requiere conocimiento de assembly y arquitectura.
+
+**Debugger:** permite observar el programa mientras se ejecuta, pausarlo y estudiar cómo cambian memoria, registros y flujo de control.
+
+**Decompiler:** genera una aproximación más legible de la lógica. Puede acelerar mucho el análisis, pero su salida puede contener errores, nombres artificiales o estructuras distintas a las originales.
+
+Las herramientas se complementan: una vista descompilada puede orientar el análisis, mientras que el assembly y la ejecución real permiten verificar lo que realmente hace el programa.
+
+#### Análisis estático y dinámico
+
+|Enfoque|Cómo funciona|Qué aporta|
+|---|---|---|
+|Estático|Examina el programa sin ejecutarlo|Estructura, funciones, strings, imports, recursos y flujo potencial|
+|Dinámico|Ejecuta el programa y observa su comportamiento|Llamadas, memoria, comunicaciones y flujo real durante la ejecución|
+
+**Análisis estático**
+
+Permite obtener una visión general antes de interactuar con el programa. Puede incluir:
+
+- Revisión del formato del ejecutable.
+- Identificación de funciones.
+- Análisis de imports y dependencias.
+- Estudio de strings y recursos.
+- Reconstrucción del control flow.
+- Búsqueda de credenciales o validaciones.
+- Identificación de áreas que merecen análisis dinámico.
+
+Su limitación es que el código ofuscado, empaquetado o generado en runtime puede ser difícil de interpretar sin ejecutarlo.
+
+**Análisis dinámico**
+
+Permite observar qué ocurre realmente:
+
+- Uso de memoria.
+- Llamadas a funciones.
+- Parámetros y valores devueltos.
+- Operaciones de red y archivos.
+- Comportamiento de algoritmos.
+- Mecanismos de cifrado.
+- Respuesta a debuggers o instrumentación.
+
+Debe ejecutarse en un entorno controlado. Si la muestra puede ser maliciosa, se requieren aislamiento, snapshots, restricciones de red y procedimientos específicos de análisis.
+
+Ninguno de los dos enfoques sustituye completamente al otro: el estático ayuda a planificar qué observar y el dinámico permite confirmar hipótesis.
+
+#### Escenarios habituales
+
+**Malware analysis**
+
+El reverse engineering ayuda a comprender capacidades, persistencia, comunicaciones e indicadores de compromiso. En defensa, este conocimiento permite mejorar detecciones y respuesta.
+
+El análisis de malware no debe realizarse en el equipo de trabajo normal ni conectado directamente a redes sensibles.
+
+**Validaciones de autenticación**
+
+Puede revelar comprobaciones débiles, decisiones realizadas únicamente en el cliente o credenciales embebidas.
+
+Encontrar una validación vulnerable no demuestra por sí solo su impacto completo: también debe evaluarse qué controles aplica el servidor.
+
+**Protocol analysis**
+
+Algunas aplicaciones utilizan protocolos propietarios o poco documentados. Analizar el cliente puede ayudar a comprender:
+
+- Formato de mensajes.
+- Autenticación.
+- Serialización.
+- Cifrado.
+- Secuencia de comunicación.
+
+Esto puede facilitar pruebas del servicio y desarrollo de herramientas propias dentro del alcance autorizado.
+
+**Protecciones y plataformas**
+
+El software moderno puede utilizar obfuscation, packing y anti-debugging para dificultar el análisis. Estas técnicas no significan automáticamente que el programa sea malicioso; también se emplean para proteger propiedad intelectual o dificultar manipulaciones.
+
+Cada plataforma plantea desafíos distintos:
+
+- Las aplicaciones móviles combinan componentes gestionados y nativos.
+- Los sistemas embebidos pueden requerir hardware, firmware y arquitecturas específicas.
+- Los binarios de escritorio varían según sistema operativo, compilador y arquitectura.
+
+### Utilización de los resultados de un penetration test (19/21)
+
+Descubrir vulnerabilidades es solamente el comienzo. El valor duradero de un penetration test está en ayudar al cliente a comprender los hallazgos, priorizarlos y corregirlos de manera viable.
+
+El trabajo del pentester se extiende durante el ciclo de remediación: comunicar el riesgo, proponer soluciones, resolver dudas, evaluar alternativas y verificar que las correcciones funcionen.
+
+#### Comprensión del contexto del cliente
+
+Antes de formular recomendaciones hay que entender el entorno y las limitaciones de la organización:
+
+- Recursos disponibles.
+- Experiencia del equipo técnico.
+- Presupuesto.
+- Controles de seguridad existentes.
+- Dependencia de sistemas legacy.
+- Prioridades y operaciones del negocio.
+- Tolerancia al riesgo.
+- Requisitos regulatorios.
+
+Una solución adecuada para una empresa grande puede ser inviable para una organización pequeña. Recomendar la opción técnicamente más completa no siempre significa recomendar la más útil.
+
+Las medidas deben equilibrar seguridad, operación y recursos. Cuando la corrección principal no pueda aplicarse inmediatamente, pueden evaluarse controles compensatorios que reduzcan el riesgo temporalmente.
+
+#### Comunicación de los hallazgos
+
+La forma de comunicar una vulnerabilidad influye directamente en la probabilidad de que se entienda y corrija.
+
+**Resumen ejecutivo**
+
+Debe presentar los hallazgos más importantes en términos de negocio:
+
+- Qué riesgos enfrenta la organización.
+- Qué activos o procesos podrían verse afectados.
+- Cuáles son las consecuencias potenciales.
+- Qué hallazgos requieren atención prioritaria.
+
+Para audiencias no técnicas se debe evitar jargon innecesario. El objetivo no es ocultar el detalle, sino explicar por qué el hallazgo importa.
+
+**Hallazgos técnicos**
+
+El equipo técnico necesita información suficiente para comprender, reproducir y corregir cada problema:
+
+- Descripción clara.
+- Detalles técnicos.
+- Activos afectados.
+- Evidencia.
+- Pasos de reproducción.
+- Impacto.
+- Severidad.
+- Recomendaciones de remediación.
+
+Las capturas y logs deben respaldar el hallazgo sin exponer información sensible innecesaria.
+
+#### Componentes de cada hallazgo
+
+**Descripción y detalles técnicos**
+
+Se explica qué es la vulnerabilidad, cómo fue identificada y bajo qué condiciones aparece. La descripción debe permitir que otra persona comprenda el problema sin depender únicamente del nombre que le asignó un escáner.
+
+**Análisis de impacto para el negocio**
+
+No basta con nombrar la vulnerabilidad. Debe explicarse qué consecuencias podría tener:
+
+- Exposición o robo de datos.
+- Interrupción de operaciones.
+- Acceso no autorizado.
+- Fraude o pérdidas financieras.
+- Incumplimiento regulatorio.
+- Daño reputacional.
+- Compromiso de otros sistemas.
+
+El impacto debe relacionarse con los activos y procesos reales del cliente, evitando tanto minimizar el riesgo como exagerarlo sin evidencia.
+
+**Risk rating y priorización**
+
+La prioridad debe considerar tanto la probabilidad de explotación como el impacto. Frameworks como CVSS ayudan a comunicar severidad técnica de forma estandarizada, pero no sustituyen el análisis del contexto empresarial.
+
+Una vulnerabilidad con una puntuación alta puede tener menor prioridad si el activo está aislado y existen controles eficaces; otra con puntuación menor puede ser urgente si afecta un proceso crítico o ya está siendo explotada.
+
+#### Estructura de un hallazgo técnico
+
+La tabla resume qué debe documentarse. Es una plantilla descriptiva, no un hallazgo completo:
+
+|Campo|Qué debe contener|
+|---|---|
+|**Título del hallazgo**|Nombre claro y específico de la vulnerabilidad, evitando títulos ambiguos o genéricos|
+|**Severidad**|Nivel de riesgo asignado y criterio utilizado para justificarlo, considerando probabilidad, impacto y contexto|
+|**CWE**|Identificador de la categoría de debilidad relacionada, cuando aplique, con enlace a su definición oficial|
+|**Puntuación CVSS 3.1**|Puntuación obtenida y vector utilizado para calcularla, de modo que la valoración pueda revisarse y reproducirse|
+|**Descripción**|Explicación técnica de la vulnerabilidad, causa raíz, condiciones necesarias, forma en que fue identificada y evidencia que confirma su existencia|
+|**Impacto de seguridad**|Consecuencias técnicas y empresariales que podría producir su explotación, diferenciando el impacto demostrado del impacto potencial|
+|**Dominio o activos afectados**|Dominios, sistemas, aplicaciones, URLs, IP u otros recursos afectados, identificados con la precisión necesaria para localizar el problema|
+|**Evidencia y reproducción**|Capturas, logs, peticiones y pasos controlados que permitan validar el hallazgo sin exponer información innecesaria|
+|**Mitigación y remediación**|Acciones concretas para corregir la causa raíz, medidas temporales si la solución no es inmediata y referencias oficiales cuando estén disponibles|
+
+No todos los hallazgos requieren exactamente los mismos campos, pero la información debe ser suficiente para que el cliente pueda localizar, comprender, priorizar y corregir el problema.
+
+#### Planes de remediación prácticos
+
+Cada recomendación debe ser específica y accionable. Indicar únicamente «actualizar» o «parchear el sistema» deja demasiadas preguntas abiertas.
+
+Cuando sea posible, se debe precisar:
+
+- Qué parche o versión corrige el problema.
+- Qué configuración debe modificarse.
+- En qué activos debe aplicarse.
+- Qué dependencias o pruebas previas requiere.
+- Dónde encontrar documentación oficial.
+- Qué riesgo permanece después de aplicar la medida.
+
+También conviene diferenciar:
+
+|Horizonte|Propósito|
+|---|---|
+|Corto plazo|Reducir rápidamente la exposición mediante correcciones sencillas, restricciones temporales o controles compensatorios|
+|Largo plazo|Eliminar la causa raíz mediante cambios de arquitectura, procesos, desarrollo o administración|
+
+Una mitigación temporal reduce el riesgo, pero no debe presentarse como equivalente a una corrección definitiva si la causa sigue presente.
+
+#### Acompañamiento durante la remediación
+
+Entregar el reporte no necesariamente cierra el trabajo del pentester. El apoyo puede incluir:
+
+- Responder preguntas técnicas.
+- Explicar los pasos de reproducción.
+- Orientar la implementación de soluciones.
+- Evaluar controles compensatorios.
+- Ayudar a priorizar según recursos disponibles.
+- Aclarar qué riesgos quedan aceptados o pendientes.
+- Realizar retesting.
+
+El pentester asesora y valida; el cliente conserva la responsabilidad de decidir, implementar y operar los cambios en sus sistemas.
+
+#### Verificación y seguimiento
+
+La corrección debe comprobarse mediante un proceso definido de retesting.
+
+Se debe documentar:
+
+- Qué hallazgo se volvió a probar.
+- Qué metodología se utilizó.
+- Qué cambios implementó el cliente.
+- Qué resultado se obtuvo.
+- Si la vulnerabilidad quedó corregida total o parcialmente.
+- Si apareció un nuevo problema.
+
+En proyectos grandes puede utilizarse una verificación por fases. Esto permite corregir y validar grupos manejables de hallazgos en lugar de esperar a que toda la organización termine antes de comprobar cualquier avance.
+
+#### Mejoras de seguridad a largo plazo
+
+Además de corregir vulnerabilidades individuales, los resultados pueden revelar problemas repetitivos o sistémicos.
+
+Las recomendaciones pueden orientarse a:
+
+- Programas de security awareness.
+- Políticas y procedimientos internos.
+- Planes de respuesta a incidentes.
+- Monitoreo continuo.
+- Secure development practices.
+- Revisión de configuraciones.
+- Gestión de activos y vulnerabilidades.
+
+Si varias vulnerabilidades comparten una misma causa, corregirlas una por una sin cambiar el proceso que las originó probablemente permitirá que vuelvan a aparecer.
+
+#### Obstáculos durante la remediación
+
+El cliente puede enfrentar limitaciones de presupuesto, tecnología, sistemas legacy o resistencia al cambio. Ante esto, el pentester debe proponer alternativas realistas sin ocultar el riesgo restante.
+
+La seguridad perfecta rara vez es alcanzable. El objetivo es mejorar la postura de seguridad mediante una gestión del riesgo que sea comprensible, medible y compatible con las necesidades del negocio.
+
+### Rutina diaria de un penetration tester (20/21)
+
+El trabajo diario de un pentester se parece poco a la imagen de Hollywood: no consiste en escribir frenéticamente mientras aparecen alertas y exploits en varias pantallas. La práctica profesional es estructurada, metódica y requiere tanta documentación y comunicación como conocimiento técnico.
+
+La rutina cambia según la empresa, el equipo, la especialización y la fase del proyecto. Un día puede dedicarse a reconocimiento, otro a explotación y otro completamente a preparar un engagement, redactar un reporte o realizar un retest.
+
+#### Habilidades que atraviesan la jornada
+
+Independientemente de las tareas del día, el trabajo exige:
+
+- Paciencia para investigar sin saltar directamente a conclusiones.
+- Atención al detalle para detectar configuraciones o comportamientos anómalos.
+- Capacidad para registrar acciones y evidencias.
+- Pensamiento crítico para validar resultados.
+- Comunicación clara con perfiles técnicos y no técnicos.
+- Organización para cumplir alcance, tiempos y entregables.
+- Conducta ética al manejar accesos e información sensible.
+
+La explotación puede ser una parte visible del trabajo, pero no representa toda la jornada ni necesariamente su parte más extensa.
+
+#### Inicio del día
+
+La jornada puede comenzar revisando novedades de seguridad relevantes para los proyectos actuales o próximos:
+
+- Nuevas vulnerabilidades.
+- Actualizaciones de proveedores.
+- Técnicas de ataque.
+- Parches y advisories.
+- Cambios en tecnologías utilizadas por el cliente.
+
+El propósito no es leer noticias indiscriminadamente, sino identificar información que pueda modificar la prioridad o el enfoque de las pruebas.
+
+Después puede realizarse una sesión de planificación:
+
+- Revisar objetivos y alcance.
+- Confirmar exclusiones y ventanas.
+- Consultar las notas del día anterior.
+- Seleccionar los siguientes activos o hipótesis.
+- Coordinar actividades con el equipo.
+- Preparar herramientas y entorno.
+- Ajustar la metodología según la información disponible.
+
+Durante el pre-engagement, esta planificación puede ocupar gran parte de la jornada.
+
+#### Reconocimiento y vulnerability assessment
+
+Una fase inicial de trabajo técnico puede centrarse en comprender el objetivo:
+
+- Consultar fuentes públicas.
+- Revisar documentación proporcionada.
+- Identificar hosts, servicios y aplicaciones.
+- Analizar tecnologías y configuraciones.
+- Construir un mapa del entorno.
+- Registrar posibles puntos de interés.
+
+Después pueden utilizarse escáneres para descubrir vulnerabilidades o debilidades conocidas. Los resultados automatizados sirven como punto de partida, no como hallazgos finales.
+
+El tester debe revisar si cada resultado aplica realmente al activo, a su versión y a su configuración antes de dedicar tiempo a explotarlo o reportarlo.
+
+#### Pruebas manuales
+
+Las pruebas manuales permiten investigar lo que las herramientas no pueden interpretar por sí solas:
+
+- Validar vulnerabilidades.
+- Descartar falsos positivos.
+- Analizar lógica de negocio.
+- Relacionar varias debilidades.
+- Probar hipótesis específicas.
+- Desarrollar scripts cuando sean necesarios.
+- Evaluar el impacto de forma controlada.
+
+Si el alcance lo permite, también pueden ejecutarse técnicas de explotación o escenarios de ingeniería social previamente aprobados.
+
+Esta fase requiere creatividad, pero no improvisación fuera de control. Cada acción debe respetar las RoE y quedar documentada.
+
+#### Análisis y documentación
+
+La documentación no debe posponerse hasta el final del proyecto. Durante el día se organizan:
+
+- Acciones ejecutadas.
+- Herramientas y configuraciones utilizadas.
+- Resultados obtenidos.
+- Evidencias.
+- Intentos fallidos.
+- Falsos positivos descartados.
+- Sistemas afectados.
+- Impacto demostrado y potencial.
+- Pendientes para continuar después.
+
+Posteriormente, los hallazgos se transforman en contenido útil para el reporte:
+
+- Descripción técnica.
+- Pasos de reproducción.
+- Evidencia suficiente.
+- Valoración del riesgo.
+- Impacto para el negocio.
+- Recomendaciones de remediación.
+
+No se trata de copiar la salida de una herramienta, sino de explicar qué significa y qué debe hacer el cliente.
+
+#### Comunicación durante el día
+
+El pentester mantiene contacto con el cliente o el equipo interno para:
+
+- Informar el progreso.
+- Coordinar ventanas y accesos.
+- Resolver dudas sobre el alcance.
+- Confirmar comportamientos inesperados.
+- Explicar hallazgos.
+- Escalar problemas que requieran atención inmediata.
+
+Una vulnerabilidad crítica o una afectación a producción no debe esperar varios días hasta el reporte final si las RoE exigen notificación inmediata.
+
+#### Cierre y aprendizaje continuo
+
+Al terminar la jornada conviene dejar el trabajo organizado:
+
+- Notas actualizadas.
+- Evidencias almacenadas de forma segura.
+- Estado de cada hipótesis.
+- Próximos pasos definidos.
+- Incidentes o dudas comunicados.
+- Información sensible protegida.
+
+Fuera del horario de trabajo, muchos profesionales continúan aprendiendo mediante cursos, laboratorios, blogs, investigación o programas de bug bounty. Estas actividades deben mantenerse dentro de sus respectivos alcances y nunca mezclar datos o accesos de clientes con proyectos personales.
+
+El aprendizaje continuo forma parte de la profesión porque las tecnologías y amenazas cambian. Sin embargo, también requiere descanso y límites sostenibles: estar disponible permanentemente no es una condición para ser competente.
+
+### Penetration Testing como profesión (21/21)
+
+El pen testing ha pasado de ser un rol técnico muy especializado a formar parte de las estrategias modernas de ciberseguridad. Las organizaciones necesitan evaluar sus defensas frente a amenazas reales, lo que crea oportunidades en empresas, consultoras, entidades gubernamentales y equipos internos de seguridad.
+
+Es una profesión exigente: combina conocimientos técnicos, análisis, documentación, comunicación y responsabilidad sobre información sensible. También ofrece distintas rutas de crecimiento y especialización.
+
+#### Oportunidades y desarrollo profesional
+
+Los pentesters pueden trabajar en:
+
+- Consultoras de seguridad.
+- Empresas con equipos internos.
+- Proveedores de servicios gestionados.
+- Entidades gubernamentales.
+- Organizaciones financieras, tecnológicas o industriales.
+- Prácticas independientes de consultoría.
+
+No todas las personas comienzan directamente como penetration testers. Algunas rutas previas habituales son:
+
+- Soporte y administración de sistemas.
+- Redes.
+- Desarrollo de software.
+- Blue Team o SOC.
+- Roles generales de seguridad.
+- IT y otras posiciones técnicas.
+
+Con experiencia se puede avanzar hacia roles senior, liderazgo de equipos, consultoría especializada, arquitectura de seguridad o dirección de seguridad. También existen modalidades de empleo a tiempo completo y trabajo independiente, cada una con responsabilidades distintas.
+
+#### Mercado junior
+
+Encontrar una primera oportunidad puede ser difícil, especialmente cuando una vacante denominada *entry-level* exige varios años de experiencia profesional.
+
+Conviene buscar organizaciones que:
+
+- Reconozcan que el aprendizaje continúa dentro del puesto.
+- Valoren fundamentos, potencial y evidencia práctica.
+- Ofrezcan mentoría y revisión del trabajo.
+- Proporcionen herramientas, alcance y procesos adecuados.
+- Tengan expectativas coherentes con un rol junior.
+
+Una vacante exigente no siempre es imposible, pero tampoco conviene aceptar condiciones donde se espere que una persona sin experiencia asuma sola toda la responsabilidad sin supervisión ni recursos.
+
+Los labs, proyectos personales, certificaciones y writeups permitidos pueden demostrar habilidades, pero no sustituyen completamente la experiencia trabajando con clientes, restricciones reales y equipos multidisciplinarios.
+
+#### Habilidades y cualificaciones
+
+La profesión requiere tres grupos de capacidades:
+
+|Grupo|Ejemplos|
+|---|---|
+|Conocimientos técnicos|Redes, sistemas operativos, web, scripting, seguridad y herramientas|
+|Pensamiento analítico|Resolución de problemas, validación de hipótesis, creatividad y atención al detalle|
+|Soft skills|Comunicación, report writing, gestión del tiempo, trabajo en equipo y trato con clientes|
+
+La educación formal en informática o ciberseguridad puede ayudar, pero no es la única vía. También existen profesionales formados mediante autoestudio, práctica controlada y certificaciones.
+
+La comunicación escrita y verbal es indispensable. Un hallazgo técnicamente importante pierde valor si no puede explicarse al equipo que debe corregirlo o a la dirección que debe asignar recursos.
+
+#### Beneficios de la profesión
+
+**Estimulación intelectual**
+
+Cada entorno puede presentar tecnologías, restricciones y problemas diferentes. La profesión obliga a investigar y adaptar el enfoque en lugar de repetir siempre el mismo procedimiento.
+
+**Aprendizaje continuo**
+
+Constantemente aparecen nuevas vulnerabilidades, herramientas y técnicas. Para quien disfruta aprender, esta evolución mantiene el trabajo variado y desafiante.
+
+**Impacto**
+
+El trabajo ayuda a identificar riesgos antes de que sean aprovechados por atacantes y contribuye a proteger datos, servicios e infraestructura.
+
+**Transferencia de habilidades**
+
+Los conocimientos adquiridos pueden aplicarse a otros roles:
+
+- Security architecture.
+- Consultoría especializada.
+- Red teaming.
+- Application security.
+- Cloud security.
+- Respuesta a incidentes.
+- Liderazgo de seguridad.
+- CISO, con la experiencia y competencias de gestión necesarias.
+
+La compensación depende de la región, experiencia, especialización y organización; no todos los puestos ofrecen automáticamente salarios altos.
+
+#### Desafíos
+
+La misma evolución que hace interesante la profesión también genera presión por mantenerse actualizado.
+
+Otros desafíos incluyen:
+
+- Deadlines ajustados.
+- Necesidad de documentar con precisión.
+- Manejo de hallazgos críticos.
+- Responsabilidad sobre información confidencial.
+- Riesgo de causar impacto si una prueba se ejecuta incorrectamente.
+- Periodos intensos de trabajo.
+- Horarios irregulares en algunos engagements.
+- Viajes o disponibilidad on-call según el puesto.
+- Dificultad para separar trabajo y vida personal.
+
+Un error no solo puede omitir una vulnerabilidad: también puede afectar sistemas, exponer datos o generar conclusiones incorrectas. Por eso la revisión y el control de calidad son parte esencial del trabajo.
+
+#### Crecimiento y comunidad
+
+El desarrollo profesional puede incluir:
+
+- Certificaciones relevantes.
+- Cursos y laboratorios.
+- Conferencias y workshops.
+- Participación en comunidades.
+- Networking profesional.
+- Contribuciones open source.
+- Blogs e investigaciones.
+- Programas de bug bounty dentro de su alcance.
+
+Compartir conocimiento ayuda a construir reputación, pero nunca debe incluir información confidencial de clientes, datos obtenidos sin permiso ni contenido prohibido por un programa o plataforma.
+
+El networking no consiste únicamente en acumular contactos: participar, colaborar y compartir trabajo útil permite aprender de otras personas y descubrir oportunidades.
+
+#### Especialización y futuro
+
+Además del pentesting general, existen áreas como:
+
+- Cloud security.
+- Mobile security.
+- Web application security.
+- IoT y embedded systems.
+- Active Directory.
+- Red teaming.
+- Seguridad de sistemas de IA.
+- Hardware y firmware.
+
+La automatización y la inteligencia artificial pueden acelerar tareas como recolección de información, clasificación de resultados y análisis inicial. No eliminan la necesidad de juicio humano.
+
+El pentester sigue siendo necesario para:
+
+- Comprender el contexto.
+- Diseñar hipótesis.
+- Validar hallazgos.
+- Investigar lógica compleja.
+- Combinar debilidades.
+- Evaluar impacto real.
+- Trabajar dentro de límites éticos y legales.
+- Comunicar recomendaciones útiles.
+
+Las herramientas aumentan la capacidad del profesional, pero no asumen su responsabilidad ni garantizan que un assessment sea completo.
