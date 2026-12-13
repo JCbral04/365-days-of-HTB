@@ -16,7 +16,7 @@ ping -c 4 10.129.114.85
 
 Observamos que efectivamente la IP objetivo recibe y devuelve paquetes, por lo que concluimos que la conexion es exitosa.
 
-&gt; [!Nota] No en todos los casos nos servira el ping, dado que este envia paquetes ICMP y en muchos casos los firewalls suelen estar configurados para bloquearlos. Un ping fallido no es indicio automatico de que el objetivo no exista, pero en labs como estos se hace para corroborar que la conexion funciona y podemos avanzar.
+>[!Nota] No en todos los casos nos servira el ping, dado que este envia paquetes ICMP y en muchos casos los firewalls suelen estar configurados para bloquearlos. Un ping fallido no es indicio automatico de que el objetivo no exista, pero en labs como estos se hace para corroborar que la conexion funciona y podemos avanzar.
 
 Bien, continuando con la enumeracion y el reconocimiento activo lanzamos un:
 
@@ -56,7 +56,7 @@ Ejemplo:
 
 ![05-404-banner.png](assets/05-404-banner.png)
 
-&gt; **Hallazgo:** Aca podemos ver que, si bien la pagina devolvio un error 404 (no encontrado), nos arroja la misma informacion crucial que el reconocimiento con nmap: `Apache/2.4.38 (Debian) Server at 10.129.114.85 Port 80` — y esto sin lanzar comandos, lo cual es relativamente mas discreto al no generar paquetes de red.
+>[!Hallazgo] Aca podemos ver que, si bien la pagina devolvio un error 404 (no encontrado), nos arroja la misma informacion crucial que el reconocimiento con nmap: `Apache/2.4.38 (Debian) Server at 10.129.114.85 Port 80` — y esto sin lanzar comandos, lo cual es relativamente mas discreto al no generar paquetes de red.
 
 Podriamos tirarnos una eternidad en esto, pero como el lab esta enfocado en la inyeccion SQL, proseguimos con **Gobuster**: una herramienta programada en Go cuyo proposito es lanzar ataques de fuerza bruta contra directorios, en base a una lista o *wordlist* de nuestra eleccion.
 

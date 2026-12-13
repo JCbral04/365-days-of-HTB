@@ -45,7 +45,7 @@ PORT STATE SERVICE VERSION
 **Un solo puerto abierto: 23/tcp (telnet).** Sin banner que oculte más superficie. El resto: 999 cerrados.
 [3](../imgs-meow/Pasted image 20261024223401.png)
 
-## 3. Foothold — Telnet con credenciales débiles
+## 3. Foothold  Telnet con credenciales débiles
 ```bash
 telnet 10.129.120.195 #Accedo por medio de telnet(servicio escuchando en el puerto 23)
 ```

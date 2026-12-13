@@ -14,7 +14,7 @@ sudo nmap -sC -sV 10.129.116.188
 
 ![01-nmap.png](assets/01-nmap.png)
 
-&gt; **Hallazgo:** Podemos observar que hay un servicio `MySQL` escuchando en el puerto 3306 — especificamente estamos tratando con **MariaDB**, que podriamos decir que es una bifurcacion (*fork*) de MySQL: creada por los desarrolladores originales de MySQL al separarse de Oracle, compatible pero proyecto independiente. En este caso la version es 10.3.27. Entre otra informacion como las capacidades que trae, el dato relevante es `Auth Plugin Name: mysql_native_password`: es el plugin de autenticacion clasico de MySQL (el metodo con el que el servidor hashea y verifica contrasenas). Lo que nos indica que podemos intentar autenticarnos de forma remota es el propio puerto 3306 abierto.
+>[!Hallazgo] Podemos observar que hay un servicio `MySQL` escuchando en el puerto 3306  especificamente estamos tratando con **MariaDB**, que podriamos decir que es una bifurcacion (*fork*) de MySQL: creada por los desarrolladores originales de MySQL al separarse de Oracle, compatible pero proyecto independiente. En este caso la version es 10.3.27. Entre otra informacion como las capacidades que trae, el dato relevante es `Auth Plugin Name: mysql_native_password`: es el plugin de autenticacion clasico de MySQL (el metodo con el que el servidor hashea y verifica contrasenas). Lo que nos indica que podemos intentar autenticarnos de forma remota es el propio puerto 3306 abierto.
 
 ## Acceso inicial
 
@@ -40,7 +40,7 @@ Aca usamos el panel de ayuda por defecto que traen las herramientas de Linux, fi
 
 ![03-mysql-help-ssl.png](assets/03-mysql-help-ssl.png)
 
-&gt; **Hallazgo:** En las primeras lineas aparece `--ssl` y su contraparte `--skip-ssl`, que desactiva el uso de SSL en el cliente. Probamos con ese argumento para conectarnos nuevamente:
+>[!Hallazgo]  En las primeras lineas aparece `--ssl` y su contraparte `--skip-ssl`, que desactiva el uso de SSL en el cliente. Probamos con ese argumento para conectarnos nuevamente:
 
 ```bash
 mysql -h 10.129.116.188 -u root --skip-ssl
@@ -58,7 +58,7 @@ SHOW databases;
 
 ![05-show-databases.png](assets/05-show-databases.png)
 
-&gt; **Hallazgo:** Hay 4 bases de datos en total, con matices: 3 son internas del sistema (vienen por defecto: `information_schema`, `mysql`, `performance_schema`) y 1 personalizada, que es `htb`. Tener en cuenta esto es importante para no perder tiempo buscando donde no hay informacion util.
+>[!Hallazgo]  Hay 4 bases de datos en total, con matices: 3 son internas del sistema (vienen por defecto: `information_schema`, `mysql`, `performance_schema`) y 1 personalizada, que es `htb`. Tener en cuenta esto es importante para no perder tiempo buscando donde no hay informacion util.
 
 Dado que la base de datos que nos interesa es `htb`, la seleccionamos:
 
@@ -76,7 +76,7 @@ SHOW tables;
 
 ![07-show-tables.png](assets/07-show-tables.png)
 
-&gt; **Hallazgo:** Tiene 2 tablas creadas: una llamada `config` y otra llamada `users`.
+>[!Hallazgo]  Tiene 2 tablas creadas: una llamada `config` y otra llamada `users`.
 
 Finalmente, para ver el contenido de estas tablas:
 
@@ -86,7 +86,7 @@ SELECT * FROM config;
 
 ![08-select-config.png](assets/08-select-config.png)
 
-&gt; **Hallazgo:** Con esta consulta encontramos la bandera dentro de la tabla `config`. Revisamos la otra tabla tambien, lo cual nos lleva a terminar el lab.
+>[!Hallazgo]  Con esta consulta encontramos la bandera dentro de la tabla `config`. Revisamos la otra tabla tambien, lo cual nos lleva a terminar el lab.
 
 ## Lecciones
 - **`--skip-ssl` te salva con servicios viejos**: clientes modernos exigen SSL por defecto; labs antiguos no lo soportan. Antes de googlear, `--help | grep` — la ayuda integrada responde mas rapido.
