@@ -34,7 +34,7 @@ Documento mi proceso de aprendizaje en ciberseguridad de forma pública: qué es
 ├── .github/          # GitHub Actions (actualización de progreso)
 ├── Academy/          # Notas teóricas por módulo (CJA)
 ├── Cheatsheets/      # Referencia rápida por stack
-├── Machines/         # Write-ups de máquinas (Starting Point: tier-0, tier-1 y tier-03)
+├── Machines/         # Write-ups de máquinas (Starting Point: tier-0, tier-1 y tier-2)
 ├── scripts/          # Automatización (act-progreso.sh)
 └── README.md
 ```
