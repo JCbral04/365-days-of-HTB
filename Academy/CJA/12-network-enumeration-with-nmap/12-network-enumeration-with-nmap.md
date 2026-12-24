@@ -190,3 +190,139 @@ Nmap no inventa ni confirma vulnerabilidades. Su valor consiste en mostrar estad
 - Configuración y comportamiento de los servicios.
 
 Una misma red puede mostrar resultados distintos si cambian las condiciones. Por ello los hallazgos deben documentarse junto con el comando utilizado y las limitaciones observadas.
+
+
+### Host Discovery (3/12)
+
+#### Objetivo de la fase
+
+Host discovery permite determinar **qué sistemas están activos** dentro de la red o del alcance autorizado. En una evaluación interna esto sirve para construir una primera vista de los equipos antes de revisar puertos y servicios.
+
+No se debe confundir con un escaneo de puertos: en esta etapa solo se intenta saber si un host responde o puede tratarse como activo.
+
+#### Escanear un rango de red
+
+```bash
+sudo nmap -sn -oA scans/host-discovery <rango-autorizado>
+```
+
+Ejemplo de definición del objetivo:
+
+```text
+10.129.2.0/24
+```
+
+| Opción | Función |
+|---|---|
+| `-sn` | Desactiva el escaneo de puertos. |
+| `-oA <base>` | Guarda el resultado en los formatos `.nmap`, `.xml` y `.gnmap`. |
+
+Es recomendable almacenar cada escaneo para comparar resultados, documentar cambios y distinguir qué herramienta produjo cada salida. Los filtros del shell no sustituyen al archivo guardado.
+
+#### Leer hosts desde una lista
+
+Cuando el cliente o laboratorio entrega una lista de equipos, Nmap puede leerla con `-iL`:
+
+```bash
+sudo nmap -sn -oA scans/host-discovery -iL hosts.lst
+```
+
+El archivo `hosts.lst` debe contener una IP o identificador válido por línea. Trabajar con una lista reduce errores tipográficos, pero no sustituye la comprobación de que cada objetivo sigue dentro del alcance.
+
+#### Escanear varias IP o un rango corto
+
+También se pueden definir objetivos individuales:
+
+```bash
+sudo nmap -sn -oA scans/host-discovery <IP-1> <IP-2> <IP-3>
+```
+
+Cuando las direcciones son consecutivas, puede expresarse un rango dentro del octeto correspondiente:
+
+```bash
+sudo nmap -sn -oA scans/host-discovery <IP-base>-<ultimo-octeto>
+```
+
+El objetivo es mantener explícitos los hosts analizados y evitar expandir accidentalmente el alcance.
+
+#### Escanear un solo host
+
+Antes de revisar puertos puede comprobarse si un host está vivo:
+
+```bash
+sudo nmap -sn -oA scans/single-host <IP>
+```
+
+Una salida como `Host is up` indica que Nmap recibió evidencia suficiente para tratarlo como activo. Esta evidencia puede provenir de diferentes técnicas de descubrimiento según la red y los permisos.
+
+#### Por qué el `-PE` inicial no mostró ICMP
+
+El ejemplo del módulo muestra que, aunque se indique `-PE`, Nmap puede usar primero una solicitud **ARP** y responder a partir de esa prueba. Esto ocurre porque en una red local ARP suele ser el método más directo y confiable.
+
+Para observar qué ocurre realmente:
+
+```bash
+sudo nmap -sn -oA scans/single-host -PE --packet-trace <IP>
+```
+
+| Opción | Función |
+|---|---|
+| `-PE` | Indica que se usen solicitudes ICMP Echo. |
+| `--packet-trace` | Muestra los paquetes enviados y recibidos. |
+
+Con `--packet-trace` se puede ver que Nmap envía `ARP who-has` y recibe `ARP reply`, considerando al host activo gracias a esa respuesta.
+
+#### Comprender el motivo del resultado
+
+Para ver la razón concreta por la que Nmap marcó un host como activo:
+
+```bash
+sudo nmap -sn -oA scans/single-host -PE --reason <IP>
+```
+
+| Opción | Función |
+|---|---|
+| `--reason` | Muestra la razón que justifica cada resultado. |
+
+Esto ayuda a distinguir si el host se detectó por respuesta ARP, ICMP o por otro comportamiento que Nmap consideró evidencia.
+
+#### Forzar ICMP Echo y deshabilitar ARP
+
+Si queremos que Nmap no use solicitudes ARP y pruebe específicamente con ICMP Echo:
+
+```bash
+sudo nmap -sn -oA scans/single-host -PE --packet-trace --disable-arp-ping <IP>
+```
+
+| Opción | Función |
+|---|---|
+| `--disable-arp-ping` | Desactiva el uso de solicitudes ARP para host discovery. |
+
+En el ejemplo se observa directamente:
+
+- `Echo request` enviado por Nmap.
+- `Echo reply` recibido desde el objetivo.
+- Host considerado activo por respuesta ICMP.
+
+#### Cómo interpretar los resultados
+
+- **Host activo** significa que Nmap obtuvo respuesta mediante una técnica disponible.
+- **Host inactivo** puede significar que realmente no responde, pero también que su cortafuegos descarta o ignora las solicitudes usadas.
+- `filtered` en host discovery puede deberse a configuraciones que bloquean ICMP, ARP o el método seleccionado.
+- Un equipo que ignora ICMP Echo no debe descartarse automáticamente sin intentar otras técnicas autorizadas.
+
+Las solicitudes ARP funcionan directamente en redes locales; el comportamiento puede variar en rutas distintas o cuando el cortafuegos filtra el tráfico.
+
+#### Errores típicos
+
+- Interpretar ausencia de respuesta como apagado.
+- Usar `-sn` y suponer que ya se revisaron puertos.
+- Depender solo de ICMP Echo en hosts que bloquean ICMP.
+- Extraer IPs con `grep` y `cut` sin conservar el archivo de salida.
+- No registrar por qué se consideró activo cada host.
+- Guardar escaneos con nombres genéricos que no permiten compararlos después.
+
+#### Conclusión
+
+Host discovery es el primer paso para obtener una vista general de una red autorizada. La combinación de `-sn`, almacenamiento con `-oA`, `--reason` y, cuando convenga, `--packet-trace` permite saber no solo **qué host está activo**, sino también **por qué Nmap llegó a esa conclusión**.
+
