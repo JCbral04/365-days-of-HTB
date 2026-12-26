@@ -620,3 +620,161 @@ La disponibilidad de `xsltproc` depende del sistema. Si no está instalada, pued
 
 Una salida almacenada no se convierte automáticamente en evidencia profesional: para informarla deben añadirse contexto, fecha, objetivo, comando, limitaciones y explicación del resultado.
 
+### Service Enumeration (6/12)
+
+#### Objetivo
+
+Determinar la aplicación y su versión con la mayor precisión posible. Una versión exacta ayuda a buscar vulnerabilidades conocidas, revisar código fuente publicado y encontrar exploits compatibles con el servicio y el sistema operativo del objetivo.
+
+Sin embargo, la versión detectada por Nmap es una **inferencia técnica**, no una prueba automática de que exista una vulnerabilidad.
+
+#### Estrategia de escaneo recomendada
+
+Un enfoque práctico consiste en dividir el trabajo:
+
+1. Realizar un escaneo inicial rápido para identificar puertos candidatos.
+2. Revisar primero esos servicios para iniciar la enumeración.
+3. Ejecutar, cuando corresponda, un escaneo completo de todos los puertos TCP con `-p-`.
+4. Aplicar `-sV` para obtener servicios y versiones.
+
+El escaneo completo puede tardar bastante y generar más tráfico. Eso no siempre es deseable si el objetivo tiene mecanismos de seguridad que puedan detectar o bloquear la actividad.
+
+#### Monitorear el progreso de un escaneo
+
+Nmap permite conocer su estado mientras se ejecuta:
+
+| Método | Función |
+|---|---|
+| Barra espaciadora | Muestra de forma interactiva el progreso y una estimación de tiempo restante. |
+| `--stats-every=<tiempo>` | Muestra el estado cada cierto número de segundos o minutos. |
+| `-v` / `-vv` | Aumenta el detalle y muestra puertos abiertos a medida que se detectan. |
+
+Ejemplos:
+
+```bash
+sudo nmap <IP> -p- -sV
+sudo nmap <IP> -p- -sV --stats-every=5s
+sudo nmap <IP> -p- -sV -v
+```
+
+- `--stats-every=5s` muestra información cada cinco segundos.
+- `-v` aporta una salida más detallada.
+- Ninguna de estas opciones garantiza que el resultado final sea más preciso; solo facilitan el seguimiento.
+
+#### Interpretación de la salida de `-sV`
+
+Una salida típica puede incluir:
+
+```text
+PORT    STATE SERVICE VERSION
+25/tcp  open  smtp    Postfix smtpd
+80/tcp  open  http    Apache httpd 2.4.29
+```
+
+Las columnas muestran:
+
+- Puerto y protocolo.
+- Estado.
+- Nombre del servicio.
+- Versión o detección estimada.
+- Información adicional de sistema, producto o plataforma cuando está disponible.
+
+Debo diferenciar entre:
+
+- Servicio asociado al puerto.
+- Servicio detectado por sondeos.
+- Versión exacta.
+- Rango o familia de versión.
+- Distribución, sistema operativo o metadata añadida.
+
+#### Banner grabbing
+
+Nmap revisa primero los banners que envían los servicios. Un banner puede indicar al cliente qué servicio está usando y a veces incluye plataforma o distribución.
+
+Ejemplo conceptual:
+
+```text
+220 <hostname> ESMTP Postfix (Ubuntu)
+```
+
+Si Nmap no puede identificar una versión únicamente con el banner, puede usar un sistema de correspondencia basado en firmas y sondeos adicionales. Esto puede aumentar la duración del escaneo.
+
+La automatización tiene una limitación importante: **puede omitir información** si no sabe cómo interpretarla o si el servicio no responde de la forma esperada.
+
+#### Cuando Nmap no muestra todo
+
+Es posible que Nmap muestre el nombre del servicio, pero no todo el banner. En ese caso la revisión manual puede aportar más información.
+
+```bash
+nc -nv <IP> 25
+```
+
+En un servicio SMTP, el servidor puede responder con:
+
+```text
+220 <hostname> ESMTP Postfix (Ubuntu)
+```
+
+Esto puede revelar el hostname y la distribución aunque la salida de Nmap esté resumida.
+
+El banner también puede:
+
+- Llegar tarde.
+- No existir.
+- Estar eliminado o personalizado.
+- Ser falsificado.
+- Mostrar información que no representa la configuración completa del sistema.
+
+#### Verificar tráfico con tcpdump
+
+Para observar qué ocurre realmente durante una conexión manual, Nmap y `nc` pueden analizarse con `tcpdump`:
+
+```bash
+sudo tcpdump -i <interfaz> host <IP-local> and <IP-objetivo>
+```
+
+Al conectarse a un servicio SMTP, por ejemplo, la traza puede mostrar:
+
+1. **SYN** enviado desde el cliente.
+2. **SYN-ACK** recibido desde el servidor.
+3. **ACK** que completa el three-way handshake.
+4. **PSH-ACK** del servidor enviando datos, en este caso el banner.
+5. **ACK** del cliente confirmando recepción.
+
+La secuencia `PSH-ACK` indica que el servidor está empujando datos al cliente y confirmando simultáneamente que los datos requeridos fueron enviados.
+
+### Por qué la revisión manual sigue importando
+
+- Nmap puede resumir información valiosa.
+- Una salida automatizada no sustituye interactuar con el servicio.
+- El banner original puede contener más detalle que la identificación final de Nmap.
+- Ver los paquetes permite confirmar que la respuesta que estoy interpretando proviene del servicio esperado.
+- La combinación de salida, traza y conexión manual produce una evidencia mucho más sólida.
+
+### Qué registro
+
+- Comando completo de Nmap.
+- Opciones `-sV`, `-v`, `--stats-every` y diagnósticas cuando apliquen.
+- Salida relevante, hostname y versión estimada.
+- Banner crudo obtenido con `nc` o similar.
+- Conclusión separada en:
+
+  - Servicio confirmado.
+  - Versión estimada.
+  - Versión con precisión limitada.
+  - Hipótesis derivada.
+  - Próxima comprobación.
+
+### Errores típicos
+
+- Afirmar una versión exacta por una salida genérica.
+- Considerar que un banner identifica todo el sistema.
+- Confundir familia de versión con versión precisa.
+- Ignorar banners porque Nmap «ya detectó el servicio».
+- Asumir que ausencia de banner significa ausencia de servicio.
+- Basar vulnerabilidades y exploits solo en la cadena devuelta por `-sV`.
+
+### Idea principal
+
+Nmap automatiza la recolección de servicios y versiones, pero la precisión verdadera surge de combinar su salida con interacción manual, banners crudos y análisis de la respuesta. La enumeración no termina cuando aparece `VERSION`; termina cuando sé cuánto puedo confiar en ese dato.
+
