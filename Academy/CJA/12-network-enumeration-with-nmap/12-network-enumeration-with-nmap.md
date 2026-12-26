@@ -326,3 +326,297 @@ Las solicitudes ARP funcionan directamente en redes locales; el comportamiento p
 
 Host discovery es el primer paso para obtener una vista general de una red autorizada. La combinación de `-sn`, almacenamiento con `-oA`, `--reason` y, cuando convenga, `--packet-trace` permite saber no solo **qué host está activo**, sino también **por qué Nmap llegó a esa conclusión**.
 
+### Host and Port Scanning (4/12)
+
+#### Por qué entender el escaneo
+
+Para que podamos interpretar los resultados de Nmap es necesario saber **qué paquetes envía, qué respuestas espera y qué significa cada estado**. Un puerto no se clasifica por una opinión, sino por el comportamiento de la red y del objetivo.
+
+Después del host discovery, busco una imagen más precisa del sistema:
+
+- Puertos abiertos y servicios.
+- Versiones de servicios.
+- Información adicional que muestran.
+- Posible sistema operativo.
+- Evidencia de filtros, firewalls o sistemas de detección.
+
+#### Estados posibles de un puerto
+
+| Estado | Significado |
+|---|---|
+| `open` | La conexión al puerto se estableció. Puede ser TCP, UDP o SCTP según el tipo de escaneo. |
+| `closed` | En TCP, el objetivo responde con RST, indicando que el puerto no está abierto en ese momento. |
+| `filtered` | Nmap no puede determinar si está abierto o cerrado porque no llega respuesta útil o recibe una indicación de error. |
+| `unfiltered` | El puerto es accesible, pero no se pudo distinguir abierto de cerrado; aparece típicamente en scans ACK. |
+| `open\|filtered` | No hay respuesta suficiente para decidir; puede existir firewall, pérdida o comportamiento no determinado. |
+| `closed\|filtered` | Aparece en scans IP ID idle cuando no se pudo distinguir entre cerrado y filtrado. |
+
+#### Puertos TCP y selección del escaneo
+
+Por defecto, cuando Nmap se ejecuta con los permisos adecuados, usa el **SYN scan** `-sS` sobre los 1000 puertos TCP más frecuentes. Sin esos permisos suele recurrir al **Connect scan** `-sT`.
+
+| Opción | Uso |
+|---|---|
+| `-p 22,80,443` | Lista de puertos concretos. |
+| `-p 22-445` | Rango de puertos. |
+| `--top-ports=10` | Revisa el número indicado de puertos más frecuentes según Nmap. |
+| `-p-` | Todos los puertos TCP. |
+| `-F` | Escaneo rápido de los 100 puertos más frecuentes. |
+
+Los **top ports** de Nmap son una referencia útil, pero no equivalen a una cobertura completa. Un servicio raro puede no aparecer.
+
+#### SYN scan y traza de paquetes
+
+El SYN scan envía paquetes con el flag `S` y no completa el handshake. Esto lo hace relativamente eficiente y menos visible que una conexión completa, aunque los sistemas IDS modernos pueden detectarlo.
+
+Para aislar el comportamiento y observar paquetes se puede usar:
+
+```bash
+sudo nmap <IP> -p <puerto> --packet-trace -Pn -n --disable-arp-ping
+```
+
+| Opción | Función |
+|---|---|
+| `--packet-trace` | Muestra paquetes enviados y recibidos. |
+| `-Pn` | Omite ICMP Echo/host discovery. |
+| `-n` | Desactiva resolución DNS. |
+| `--disable-arp-ping` | Evita que Nmap use ARP para el host discovery. |
+
+Un intercambio típico de puerto cerrado se parece a:
+
+```text
+SENT ... <IP-origen>:<puerto-origen> > <IP>:<puerto> S ...
+RCVD ... <IP>;:<puerto> > <IP-origen>:<puerto-origen> RA ...
+```
+
+- `S` indica SYN enviado.
+- `RA` indica RST + ACK recibidos.
+- El RST indica que no hay conexión en ese puerto.
+- El ACK confirma recepción del paquete previo.
+
+`--packet-trace` permite verificar que Nmap hizo lo esperado y que el host respondió de forma compatible.
+
+#### Connect scan con `-sT`
+
+El Connect scan utiliza el three-way handshake TCP:
+
+1. Nmap envía SYN.
+2. El objetivo responde SYN-ACK si está abierto.
+3. Nmap confirma con ACK y completa la conexión.
+
+Un puerto cerrado responde con RST.
+
+**Ventajas:**
+
+- Muy preciso para conocer el estado del puerto.
+- Se comporta como una conexión cliente normal.
+- Suele ser menos propenso a causar errores en servicios porque no deja conexiones incompletas.
+
+**Desventajas:**
+
+- Completa conexiones y puede generar más registros.
+- Es menos sigiloso que SYN.
+- Sistemas IDS/IPS pueden detectarlo con facilidad.
+
+Se selecciona cuando se prioriza claridad y estabilidad sobre discreción, o cuando no se pueden crear paquetes SYN personalizados.
+
+```bash
+sudo nmap <IP> -p <puerto> -sT --packet-trace --disable-arp-ping -Pn -n --reason
+```
+
+La salida muestra `CONN` y la razón del estado, por ejemplo `syn-ack`.
+
+#### Puertos filtrados: paquetes descartados
+
+Cuando un firewall **descarta** paquetes, el objetivo no envía respuesta útil. Nmap intenta varias veces y, tras agotar las reintentos, clasifica el puerto como `filtered`.
+
+Ejemplo de traza posible:
+
+```text
+SENT ... TCP ... <puerto> S ...
+SENT ... TCP ... <puerto> S ...
+```
+
+No aparece `RCVD`. El tiempo total del escaneo aumenta porque Nmap espera reintentos.
+
+Esto sugiere un firewall que está ignorando o descartando solicitudes, pero no demuestra el estado exacto del puerto.
+
+#### Puertos filtrados: paquetes rechazados
+
+Si el firewall **rechaza** el paquete, el host puede responder con un mensaje ICMP de destino inalcanzable. En el ejemplo del módulo aparece:
+
+```text
+ICMP ... Port <puerto> unreachable (type=3/code=3)
+```
+
+Aun así, Nmap puede mantener el puerto como `filtered` porque la respuesta indica que el tráfico fue bloqueado, no que existe un servicio accesible. Si ya sé que el host está vivo, esto apunta a una regla de firewall y no a que el puerto simplemente no existe.
+
+#### Escaneo UDP con `-sU`
+
+UDP no utiliza un three-way handshake. Nmap envía datagramas y espera una respuesta o mensajes de error ICMP, por lo que el escaneo suele ser mucho más lento.
+
+```bash
+sudo nmap <IP> -F -sU
+```
+
+| Estado UDP | Cómo se interpreta |
+|---|---|
+| `open` | Nmap recibió una respuesta UDP del servicio, por ejemplo `udp-response`. |
+| `closed` | Se recibió `port unreachable`, ICMP tipo 3 código 3. |
+| `open\|filtered` | No hubo respuesta o la información fue insuficiente; el paquete pudo perderse o el puerto estar protegido. |
+
+El problema de UDP es que un puerto abierto solo responde si la aplicación está configurada para hacerlo. Por tanto, la ausencia de respuesta no prueba cierre. Los administradores a veces bloquean TCP pero olvidan UDP, aunque ambos deben revisarse cuando el objetivo y alcance lo permiten.
+
+#### Detección de servicio con `-sV`
+
+La opción `-sV` realiza sondeos adicionales sobre puertos abiertos para intentar identificar:
+
+- Nombre del servicio.
+- Versión.
+- Detalles de configuración.
+- Producto o tecnología relacionada.
+
+Nmap puede mostrar algo como:
+
+```text
+445/tcp open netbios-ssn Samba smbd 3.X - 4.X (workgroup: WORKGROUP)
+Service Info: Host: Ubuntu
+```
+
+El resultado de `-sV` es una inferencia basada en sondeos y patrones. Puede:
+
+- Acertar parcialmente.
+- Mostrar un rango genérico de versión.
+- Equivocarse si el servicio está personalizado.
+- Ocultarse o responder de forma engañosa.
+
+Por eso una versión detectada no prueba por sí sola que una vulnerabilidad afecte al objetivo.
+
+#### Opciones de diagnóstico combinadas
+
+Cuando necesito saber por qué Nmap muestra un resultado concreto, la combinación habitual de diagnóstico es:
+
+```bash
+sudo nmap <IP; -p <puerto> -Pn -n --disable-arp-ping --packet-trace --reason
+```
+
+| Opción | Aporta |
+|---|---|
+| `-Pn` | Evita que el host discovery cambie el flujo. |
+| `-n` | Evita ruido DNS y posibles cambios por resolución. |
+| `--disable-arp-ping` | Permite observar técnicas como ICMP o TCP directamente. |
+| `--packet-trace` | Muestra paquetes. |
+| `--reason` | Explica la razón del estado. |
+
+#### Errores típicos
+
+- Creer que `filtered` significa cerrado.
+- Suponer que no recibir respuesta UDP prueba cierre.
+- Confiar ciegamente en `-sV`.
+- Usar `-sT` esperando sigilo.
+- Interpretar `--top-ports` o `-F` como cobertura completa.
+- No revisar `--reason` cuando un puerto tiene un estado inesperado.
+- Confundir SYN con una conexión completa.
+- Usar tiempos agresivos para compensar respuestas lentas en lugar de ajustar reintentos o escanear con más calma.
+
+### Saving the Results (5/12)
+
+#### Por qué guardar cada resultado
+
+Guardar todos los escaneos es importante para:
+
+- Comparar resultados entre distintas técnicas y momentos.
+- Documentar el comportamiento observado.
+- Revisar hallazgos sin repetir un escaneo largo.
+- Distinguir qué información aportó cada herramienta.
+- Preparar evidencias para un informe.
+
+Las salidas guardadas pueden mostrar resultados diferentes según la técnica utilizada, el firewall, la pérdida de paquetes o cambios en el entorno.
+
+#### Formatos de salida de Nmap
+
+| Opción | Extensión | Uso principal |
+|---|---|---|
+| `-oN` | `.nmap` | Formato normal para lectura humana. |
+| `-oG` | `.gnmap` | Formato fácilmente procesable con herramientas de texto. |
+| `-oX` | `.xml` | Estructura XML para herramientas, scripts e informes. |
+| `-oA` | `.nmap`, `.gnmap`, `.xml` | Guarda los tres formatos usando un nombre base. |
+
+#### Guardar en todos los formatos
+
+```bash
+sudo nmap <IP> -p- -oA <nombre-base>
+```
+
+Por ejemplo:
+
+```bash
+sudo nmap 10.129.2.28 -p- -oA target
+```
+
+Esto genera:
+
+```text
+target.gnmap
+target.xml
+target.nmap
+```
+
+Si no se indica una ruta completa, los archivos se guardan en el directorio actual. Conviene organizar escaneos en una carpeta específica y usar nombres descriptivos que indiquen objetivo, técnica y fecha.
+
+#### Formato normal `.nmap`
+
+El archivo `.nmap` contiene la salida estándar de lectura humana. Incluye el comando utilizado, el reporte, estados de puertos y un resumen final.
+
+Es el formato más cómodo para revisar el resultado directamente en la terminal o en documentación simple.
+
+#### Formato grepable `.gnmap`
+
+El archivo `.gnmap` resume la información en líneas compactas pensadas para filtrar con `grep`, `cut`, `awk` u otras herramientas.
+
+Por ejemplo:
+
+```text
+Host: 10.129.2.28 () Status: Up
+Host: 10.129.2.28 () Ports: 22/open/tcp//ssh///, 25/open/tcp//smtp///
+```
+
+Este formato facilita automatización, pero su estructura puede romperse si se analiza con comandos rígidos. El archivo completo siempre debe conservarse como fuente principal.
+
+#### Formato XML `.xml`
+
+El XML almacena los resultados con etiquetas estructuradas. Cada puerto puede incluir:
+
+- Protocolo.
+- Número.
+- Estado.
+- Motivo del estado, como `syn-ack`.
+- Servicio asociado.
+- Confianza de la detección.
+- Direcciones IP y MAC.
+- Tiempos y estadísticas del escaneo.
+
+Este formato es especialmente útil cuando herramientas externas o scripts necesitan procesar resultados de manera estructurada.
+
+#### Convertir XML a HTML
+
+El formato XML puede transformarse en HTML para presentar los resultados de forma más clara a personas no técnicas. La herramienta indicada por el módulo es `xsltproc`:
+
+```bash
+xsltproc <archivo>.xml -o <salida>.html
+```
+
+Después se puede abrir el HTML en el navegador para revisar una presentación estructurada del escaneo.
+
+La disponibilidad de `xsltproc` depende del sistema. Si no está instalada, puede instalarse o utilizarse otra herramienta capaz de procesar el XML según el entorno permitido.
+
+#### Interpretación y uso de las evidencias
+
+- El XML conserva información más estructurada que la vista resumida.
+- Las razones de estado permiten verificar por qué Nmap clasificó un puerto como abierto, cerrado o filtrado.
+- Guardar el comando exacto es tan importante como guardar la salida.
+- Los archivos deben protegerse si contienen información sensible.
+- Las rutas relativas como `scans/target` facilitan comparar laboratorios sin mezclar evidencias.
+
+Una salida almacenada no se convierte automáticamente en evidencia profesional: para informarla deben añadirse contexto, fecha, objetivo, comando, limitaciones y explicación del resultado.
+
