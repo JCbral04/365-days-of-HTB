@@ -778,3 +778,300 @@ La secuencia `PSH-ACK` indica que el servidor está empujando datos al cliente y
 
 Nmap automatiza la recolección de servicios y versiones, pero la precisión verdadera surge de combinar su salida con interacción manual, banners crudos y análisis de la respuesta. La enumeración no termina cuando aparece `VERSION`; termina cuando sé cuánto puedo confiar en ese dato.
 
+
+### Nmap Scripting Engine (7/12)
+
+#### Qué es NSE
+
+El **Nmap Scripting Engine (NSE)** permite ejecutar scripts en Lua para interactuar con determinados servicios, obtener más información y realizar comprobaciones especializadas.
+
+NSE no sustituye el análisis manual. Sus resultados deben interpretarse según el servicio, el contexto y el propósito de cada script.
+
+#### Categorías principales
+
+| Categoría | Qué busca |
+|---|---|
+| `auth` | Determinar credenciales o mecanismos de autenticación. |
+| `broadcast` | Descubrir hosts mediante difusión de red. |
+| `brute` | Intentar inicios de sesión por fuerza bruta. |
+| `default` | Scripts que ejecuta `-sC`. |
+| `discovery` | Evaluar servicios accesibles. |
+| `dos` | Probar condiciones de denegación de servicio. |
+| `exploit` | Intentar aprovechar vulnerabilidades conocidas. |
+| `external` | Usar servicios externos para ampliar el análisis. |
+| `fuzzer` | Enviar entradas variables para detectar comportamientos inesperados. |
+| `intrusive` | Ejecutar pruebas más intrusivas. |
+| `malware` | Buscar indicios de infección. |
+| `safe` | Scripts defensivos que no realizan accesos intrusivos o destructivos. |
+| `version` | Extender la detección de servicios y versiones. |
+| `vuln` | Identificar posibles vulnerabilidades. |
+
+#### Cómo usar scripts
+
+Scripts por defecto:
+
+```bash
+sudo nmap <IP> -sC
+```
+
+Una categoría concreta:
+
+```bash
+sudo nmap <IP> --script <categoria>
+```
+
+Scripts específicos:
+
+```bash
+sudo nmap <IP> -p <puerto> --script <script-1>,<script-2>
+```
+
+Por ejemplo, sobre SMTP:
+
+```bash
+sudo nmap <IP> -p 25 --script banner,smtp-commands
+```
+
+La salida puede mostrar:
+
+- Banner del servicio, incluida la distribución.
+- Comandos SMTP soportados.
+- Detalles que ayudan a comprender qué interacciones está permitido realizar.
+
+La categoría `smtp-commands` puede revelar qué comandos ofrece un servidor SMTP. Esa información es útil solo si después se analiza qué permite cada comando.
+
+#### Escaneo agresivo con `-A`
+
+La opción `-A` combina:
+
+- Detección de servicios con `-sV`.
+- Detección de sistema operativo con `-O`.
+- Traceroute con `--traceroute`.
+- Scripts NSE por defecto.
+
+```bash
+sudo nmap <IP> -p <puerto> -A
+```
+
+En el ejemplo del módulo, el resultado aporta:
+
+- Servidor web y versión.
+- Tecnología o aplicación web detectada.
+- Cabecera del servidor.
+- Título de la página.
+- Estimaciones de sistema operativo.
+- Distancia de red y ruta.
+
+#### Detección de sistema operativo
+
+La detección de OS no es una certeza. Nmap infiere resultados a partir de patrones y condiciones de red.
+
+En el ejemplo aparece una advertencia indicando que el resultado puede ser poco fiable porque no se encontró al menos un puerto abierto y otro cerrado en condiciones adecuadas. Esto muestra que una estimación de 96 % no significa que el sistema esté exactamente identificado.
+
+La detección de OS es más útil cuando se interpreta junto con:
+
+- Servicios y versiones.
+- Banners.
+- Cabeceras.
+- Arquitectura.
+- Comportamiento de red.
+- Patrones del sistema observado.
+
+#### Categoría `vuln`
+
+La categoría `vuln` ejecuta scripts que buscan posibles vulnerabilidades y detalles adicionales del servicio:
+
+```bash
+sudo nmap <IP> -p <puerto> -sV --script vuln
+```
+
+En el ejemplo HTTP se observan resultados como:
+
+- Rutas interesantes.
+- Indicadores de versión.
+- Encabezados del servidor.
+- Usuarios encontrados.
+- Posibles CVE asociadas a una CPE.
+
+Esto es una **lista de posibilidades**, no una prueba concluyente. Una salida de `vuln` puede:
+
+- Mostrar CVE antiguas que ya no apliquen.
+- Depender de versiones incompletas.
+- Faltar configuraciones específicas.
+- Detectar indicios que requieren validación manual.
+- Basarse en recursos externos o patrones no exclusivos.
+
+Una CVE relacionada con una versión no demuestra que el objetivo sea vulnerable. Deben comprobarse parches, configuración, requisitos y evidencia real.
+
+#### Categorías de alto impacto
+
+No todas las categorías son equivalentes en riesgo:
+
+- `brute` puede generar muchos intentos y activar bloqueos.
+- `dos` puede interrumpir servicios y debe evitarse salvo autorización explícita.
+- `exploit` intenta aprovechar vulnerabilidades, no solo enumerar.
+- `intrusive` puede realizar pruebas agresivas.
+- `fuzzer` puede tardar mucho y provocar comportamientos inesperados.
+- `external` puede implicar consultar servicios de terceros.
+- `broadcast` actúa a nivel de red y puede descubrir hosts que no correspondan al alcance.
+
+Antes de usarlas debo conocer el efecto del script, las reglas de compromiso y el alcance. Una categoría nombrada `safe` no elimina por completo la responsabilidad de revisar lo que ejecuta.
+
+#### Reglas de uso razonable
+
+- Empiezo con `-sC` o scripts específicos antes de lanzar categorías amplias.
+- Reviso primero qué hace cada script relevante.
+- Limito el escaneo a puertos y servicios concretos.
+- Documento comandos, categorías, resultados y posibles falsos positivos.
+- No presento una sugerencia automática como una vulnerabilidad confirmada.
+- Evito DoS salvo que esté explícitamente autorizado.
+- Compruebo si una categoría usa recursos externos cuando importa privacidad o alcance.
+
+#### Idea principal
+
+NSE amplía lo que puedo aprender de un servicio, pero también amplía lo que puedo equivocarme si interpreto su salida sin contexto. El mejor enfoque es usar scripts específicos, revisar sus resultados y complementarlos con enumeración manual.
+
+
+### Performance (8/12)
+
+#### Objetivo
+
+La configuración de rendimiento permite acelerar escaneos sobre redes extensas o enlaces lentos. Sin embargo, **ganar tiempo a menudo sacrifica cobertura y precisión**.
+
+La optimización correcta no consiste en hacer todo lo más rápido posible, sino encontrar un equilibrio entre:
+
+- Velocidad.
+- Consumo de red.
+- Nivel de ruido.
+- Fiabilidad de los resultados.
+- Riesgo de activar mecanismos de seguridad.
+
+#### Tiempo de ida y vuelta — RTT
+
+El **RTT** es el tiempo que tarda un paquete en ir al objetivo y volver. Si Nmap espera poco tiempo, puede concluir que no hubo respuesta aunque el paquete esté tardando más de lo previsto.
+
+Opciones relacionadas:
+
+| Opción | Función |
+|---|---|
+| `--initial-rtt-timeout <tiempo>` | Define el tiempo inicial de espera para una respuesta. |
+| `--max-rtt-timeout <tiempo>` | Establece el límite máximo de espera. |
+| `--min-RTT-timeout` | Ajusta el mínimo, aunque el ejemplo del módulo se centra en inicial y máximo. |
+
+En el ejemplo, el tiempo inicial suele partir de unos 100 ms. Si se reduce demasiado, un paquete lento puede considerarse perdido.
+
+Ejemplo conceptual:
+
+```bash
+sudo nmap <rango> -F --initial-rtt-timeout 50ms --max-rtt-timeout 100ms
+```
+
+El escaneo optimizado terminó más rápido, pero encontró menos hosts. Esto muestra que un timeout más corto puede **pasar por alto sistemas que respondieron demasiado tarde**.
+
+#### Reintentos
+
+Si Nmap no recibe respuesta, puede reintentar el envío para descartar pérdidas temporales.
+
+| Opción | Función |
+|---|---|
+| `--max-retries <número>` | Define cuántas veces se repite un intento cuando no hay respuesta. |
+
+El valor predeterminado indicado por el módulo es 10. Reducirlo puede acelerar el escaneo:
+
+```bash
+sudo nmap <rango> -F --max-retries 0
+```
+
+En este caso, si no hay respuesta inicial, Nmap no vuelve a probar y avanza. En el ejemplo se encontraron menos puertos abiertos que con la configuración normal. Un número menor de reintentos puede perder puertos que respondieron tarde.
+
+#### Tasa de envío con `--min-rate`
+
+Nmap permite intentar enviar paquetes a una velocidad mínima:
+
+```bash
+sudo nmap <rango> -F --min-rate 300
+```
+
+| Opción | Función |
+|---|---|
+| `--min-rate <número>` | Indica el número mínimo de paquetes por segundo que Nmap intentará mantener. |
+
+No significa que Nmap envíe exactamente ese número ni que respete el límite de manera infalible. En redes saturadas o poco controladas, el efecto puede variar.
+
+Esta opción es especialmente útil cuando:
+
+- Se conoce el ancho de banda disponible.
+- Los sistemas de seguridad han sido configurados para permitir la prueba.
+- Se trabaja en un entorno white-box donde no se está evaluando la detección.
+- Se ha confirmado que una mayor velocidad no afectará los servicios.
+
+#### Plantillas de temporización con `-T`
+
+Nmap incluye seis plantillas predefinidas:
+
+| Plantilla | Nombre | Comportamiento general |
+|---|---|---|
+| `-T0` | `paranoid` | Muy lenta y pausada. |
+| `-T1` | `sneaky` | Lenta, pensada para reducir detección. |
+| `-T2` | `polite` | Menos intensa y menos ruidosa. |
+| `-T3` | `normal` | Valor predeterminado. |
+| `-T4` | `aggressive` | Más agresiva. |
+| `-T5` | `insane` | Muy agresiva y rápida. |
+
+Las plantillas ajustan varias opciones internas de espera, paquetes y reintentos. No son simplemente un interruptor de «más rápido» o «más sigiloso», y no garantizan resultados idénticos.
+
+Un escaneo demasiado agresivo puede:
+
+- Perder paquetes.
+- Generar mucho ruido.
+- Ser detectado por IDS/IPS.
+- Provocar bloqueos temporales.
+- Afectar servicios con recursos limitados.
+- Mostrar resultados incompletos o imprecisos.
+
+#### Comparación de configuraciones
+
+Antes de optimizar, conviene:
+
+1. Ejecutar un escaneo con valores razonables.
+2. Guardar su salida completa.
+3. Ejecutar el escaneo optimizado con otro nombre.
+4. Comparar:
+
+   - Hosts encontrados.
+   - Puertos abiertos.
+   - Estados.
+   - Tiempo total.
+   - Ruido y posibles bloqueos.
+
+Ejemplo conceptual de comparación:
+
+```bash
+sudo nmap <rango> -F -oA scans/red-default
+sudo nmap <rango> -F --min-rate 300 -oA scans/red-minrate
+```
+
+Si el resultado optimizado es más rápido pero muestra menos información, no se trata de una «mejora», sino de un cambio en la cobertura.
+
+#### Cuándo usar cada enfoque
+
+- **Escaneo inicial:** temporización normal y cobertura suficiente.
+- **Red lenta o inestable:** revisar timeouts y reintentos antes que solo acelerar.
+- **Red grande y controlada:** considerar `--min-rate` si hay ancho de banda y autorización.
+- **Objetivo sensible:** disminuir intensidad y aumentar precisión.
+- **Comparación de resultados:** conservar ambos archivos y documentar las diferencias.
+
+#### Errores típicos
+
+- Pensar que un escaneo más rápido siempre es mejor.
+- Reducir reintentos a cero por defecto.
+- Bajar demasiado el RTT inicial sin saber la latencia real.
+- Usar `-T5` para compensar errores de ruta o firewall.
+- No guardar la salida del escaneo original.
+- Comparar solo el tiempo total sin revisar hosts y puertos perdidos.
+- Asumir que `--min-rate` produce exactamente esa tasa constante.
+
+#### Idea principal
+
+La optimización de Nmap es una decisión de ingeniería, no una carrera. El mejor escaneo es el que produce resultados **suficientemente completos para el objetivo** sin causar efectos no autorizados.
+
