@@ -1075,3 +1075,175 @@ Si el resultado optimizado es más rápido pero muestra menos información, no s
 
 La optimización de Nmap es una decisión de ingeniería, no una carrera. El mejor escaneo es el que produce resultados **suficientemente completos para el objetivo** sin causar efectos no autorizados.
 
+### Firewall and IDS/IPS Evasion (9/12)
+
+#### Firewalls, IDS y IPS
+
+Un **firewall** es un control de seguridad que examina el tráfico de red y decide si los paquetes se permiten, descartan o bloquean según reglas configuradas.
+
+Un **IDS** observa el tráfico buscando patrones o firmas asociadas con ataques y genera alertas para que un administrador actúe.
+
+Un **IPS** complementa al IDS y puede tomar medidas automáticas, como bloquear conexiones, cuando detecta actividad sospechosa.
+
+Firewalls y sistemas IDS/IPS no son iguales:
+
+| Sistema | Función principal |
+|---|---|
+| Firewall | Filtra conexiones y paquetes según reglas. |
+| IDS | Detecta y reporta patrones sospechosos. |
+| IPS | Detecta y puede bloquear o impedir actividad automáticamente. |
+
+#### Determinar el comportamiento del firewall
+
+Cuando un puerto aparece como `filtered`, puede deberse a que el firewall está **descartando** o **rechazando** paquetes.
+
+| Comportamiento | Respuesta observada |
+|---|---|
+| Paquete descartado | El host no responde y Nmap no recibe información suficiente. |
+| Paquete rechazado | El host o dispositivo responde de forma explícita. |
+
+Las respuestas de rechazo pueden incluir:
+
+- `Net Unreachable`
+- `Net Prohibited`
+- `Host Unreachable`
+- `Host Prohibited`
+- `Port Unreachable`
+- `Proto Unreachable`
+
+En TCP, un rechazo puede devolver RST. En ICMP, puede aparecer un mensaje de destino inalcanzable con un tipo y código determinados.
+
+#### Comparación entre SYN scan y ACK scan
+
+El **SYN scan** utiliza paquetes con SYN. Normalmente:
+
+- Puerto abierto → respuesta SYN-ACK.
+- Puerto cerrado → respuesta RST.
+- Sin respuesta → posible descarte por firewall.
+
+El **ACK scan** utiliza paquetes solo con ACK. Esto puede pasar mejor por algunos firewalls porque el firewall no siempre puede saber si la conexión fue iniciada desde dentro o desde fuera.
+
+En el ACK scan:
+
+- Si el puerto es accesible, el host responde con RST.
+- Si no llega respuesta, puede estar filtrado.
+- Un puerto accesible pero sin determinación clara puede aparecer como `unfiltered`.
+
+Ejemplo conceptual:
+
+```bash
+sudo nmap <IP> -p <puertos> -sA -Pn -n --disable-arp-ping --packet-trace
+```
+
+En la salida del módulo, el ACK scan muestra:
+
+- `filtered` para puertos que no devuelven respuesta.
+- `unfiltered` para un puerto accesible que devuelve RST.
+
+Esto ayuda a entender mejor qué está pasando con el firewall, pero no convierte un ACK scan en una prueba de apertura de puerto.
+
+#### Detección de IDS/IPS
+
+Detectar IDS/IPS es más difícil que identificar reglas de firewall porque suelen funcionar como sistemas de monitoreo pasivo.
+
+Una forma práctica es observar las consecuencias de la actividad:
+
+- Un host o IP deja de poder alcanzar la red.
+- Aparecen bloqueos temporales.
+- Cambian las respuestas de los servicios.
+- El administrador toma medidas contra un escaneo agresivo.
+
+Si una prueba controlada genera una reacción de seguridad, probablemente existe monitoreo. Esto no debe interpretarse como una licencia para continuar agresivamente, sino como señal de reducir ruido y ajustar el enfoque.
+
+#### Uso de decoys
+
+La opción `-D` permite usar direcciones IP de distracción como origen de algunos paquetes:
+
+```bash
+sudo nmap <IP> -p <puerto> -sS -Pn -n --disable-arp-ping -D RND:5
+```
+
+| Opción | Función |
+|---|---|
+| `-D RND:5` | Genera cinco direcciones IP aleatorias usadas como decoys. |
+| `-D <IP1>,<IP2>,...` | Permite definir decoys manualmente. |
+
+Puntos importantes:
+
+- La dirección real del tester aparece mezclada con las decoys.
+- Los decoys deben estar activos; si no responden, pueden quedar conexiones medias abiertas y activar mecanismos de protección.
+- Los paquetes falsificados pueden ser filtrados por routers o ISP.
+- Esta técnica puede generar tráfico hacia terceros si no está bien controlada.
+- Debe utilizarse únicamente en escenarios autorizados.
+
+Los decoys no hacen desaparecer la dirección real de todos los registros; solo dificultan asociar todos los paquetes al mismo origen.
+
+#### Probar reglas con otra IP de origen
+
+También puede probarse otro origen con `-S` y forzar una interfaz con `-e`:
+
+```bash
+sudo nmap <IP> -n -Pn -p <puerto> -O -S <IP-origen> -e <interfaz>
+```
+
+| Opción | Función |
+|---|---|
+| `-S <IP>` | Usa la dirección IP indicada como origen. |
+| `-e <interfaz>` | Envía las peticiones por la interfaz indicada. |
+| `-O` | Intenta detectar el sistema operativo. |
+
+Esto puede revelar reglas de firewall basadas en subredes o rangos. Sin embargo, usar una IP de origen no válida o no autorizada puede impedir recibir respuestas y contaminar el escaneo.
+
+#### DNS proxying y source port
+
+Por defecto, Nmap realiza resolución DNS inversa salvo que se desactive con `-n`. Las consultas DNS usan habitualmente UDP 53, aunque TCP 53 se está utilizando más debido a cambios como DNSSEC e IPv6.
+
+Opciones útiles:
+
+| Opción | Función |
+|---|---|
+| `--dns-server <ns>` | Usa servidores DNS concretos. |
+| `--source-port 53` | Envía el escaneo desde el puerto origen 53. |
+
+Ejemplo:
+
+```bash
+sudo nmap <IP> -p <puerto> -sS -Pn -n --disable-arp-ping --source-port 53
+```
+
+Si un firewall confía demasiado en el tráfico DNS y no filtra correctamente ese puerto, los paquetes pueden pasar cuando otros son bloqueados. En el ejemplo del módulo, un SYN scan sobre un puerto filtrado pasa a mostrar `open` al usar `--source-port 53`.
+
+Después puede comprobarse la conexión manual:
+
+```bash
+ncat -nv --source-port 53 <IP> <puerto>
+```
+
+Si el servicio responde, se obtiene evidencia adicional de que el tráfico fue aceptado.
+
+#### Interpretación correcta
+
+Estas técnicas pueden ayudar a descubrir reglas mal configuradas, pero no garantizan:
+
+- Evasión de cualquier firewall.
+- Ausencia de IDS/IPS.
+- Exactitud total de la detección de OS.
+- Que un resultado filtrado anterior fuera realmente cerrado.
+- Que el tráfico no haya sido registrado.
+
+Un puerto que pasa a `open` tras cambiar la IP o el puerto origen sugiere una regla de confianza, no una vulnerabilidad por sí sola.
+
+#### Precauciones
+
+- Realizar evasión solo dentro del alcance autorizado.
+- Evitar técnicas que afecten terceros.
+- No usar DoS ni generar condiciones de denegación.
+- Revisar el efecto real de scripts y categorías NSE.
+- Guardar trazas y comparar resultados.
+- Documentar qué regla o comportamiento fue identificado.
+- Recordar que las protecciones también pueden bloquear y complicar la continuidad de la prueba.
+
+#### Idea principal
+
+La evasión no trata de «engañar cualquier sistema», sino de comprender cómo responden firewall, IDS e IPS ante diferentes paquetes, orígenes y puertos. El resultado útil no es simplemente obtener acceso, sino demostrar cómo una regla o configuración puede permitir el tráfico que pretendía bloquear.
+````
