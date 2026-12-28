@@ -1246,4 +1246,12 @@ Un puerto que pasa a `open` tras cambiar la IP o el puerto origen sugiere una re
 #### Idea principal
 
 La evasión no trata de «engañar cualquier sistema», sino de comprender cómo responden firewall, IDS e IPS ante diferentes paquetes, orígenes y puertos. El resultado útil no es simplemente obtener acceso, sino demostrar cómo una regla o configuración puede permitir el tráfico que pretendía bloquear.
-````
+
+### Firewall and IDS/IPS Evasion - Easy Lab (10/12)
+COMPLETADO - práctica de evasión de firewall con escaneo discreto
+
+### Firewall and IDS/IPS Evasion - Medium Lab (11/12)
+COMPLETADO - práctica con decoys / source port
+
+### Firewall and IDS/IPS Evasion - Hard Lab (12/12)
+COMPLETADO - escenario combinado de firewall + IDS/IPS
