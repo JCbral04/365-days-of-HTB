@@ -2,7 +2,7 @@
 
 > 365 días de aprendizaje continuo en hacking ético  write-ups y notas de mi progreso en **Hack The Box Academy** (path: Junior Cybersecurity Analyst)
 > 
-**Día actual: 68/ 365** 
+**Día actual: 69/ 365** 
 
 ![Progress](https://img.shields.io/badge/CJA%20path-68.2%25-yellow)
 
