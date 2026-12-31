@@ -4,7 +4,7 @@
 > 
 **Día actual: 70/ 365** 
 
-![Progress](https://img.shields.io/badge/CJA%20path-68.2%25-yellow)
+![Progress](https://img.shields.io/badge/CJA%20path-68.9%25-yellow)
 
 ## ¿Por qué existe este repo?
 
@@ -26,9 +26,9 @@ Documento mi proceso de aprendizaje en ciberseguridad de forma pública: qué es
 | Introduction to Penetration Testing | COMPLETADO |
 | Pentest in a Nutshell | COMPLETADO |
 | Network Enumeration with Nmap | COMPLETADO |
-| Footprinting | 🔵 en progreso (0%) |
+| Footprinting | 🔵 en progreso (9.52%) |
 
-**Path general: 68.2% completado**
+**Path general: 68.9% completado**
 
 ## Estructura
 ```
