@@ -71,3 +71,172 @@ Notas:
 - La metodología **no es una guía paso a paso**: es un resumen de procedimientos sistemáticos hacia un objetivo
 - **Cómo** se obtiene la info es dinámico: cambian las herramientas (ej. herramientas de info-gathering web, cada una con foco distinto), pero el objetivo es el mismo
 - La colección de herramientas y comandos **no es parte de la metodología**: es un cheat sheet al que acudir según el caso
+
+### Domain Information (3/21)
+
+Capa 1 (Internet Presence) en la práctica. Toda la recolección aquí es **pasiva**: no tocamos la empresa directamente, navegamos como "clientes" o "visitantes" para no exponernos. El OSINT profundo va en el módulo *OSINT: Corporate Recon*.
+
+#### Punto de partida: el sitio web principal
+
+- Antes de herramientas, **leer** el sitio de la empresa: qué servicios ofrece (dev de apps, IoT, hosting, data science, etc.)
+- Si un servicio no se conoce, toca estudiarlo: qué actividades implica y qué oportunidades ofrece
+- Combinación de principios 1 y 2 de enumeración: vemos los servicios pero **no su funcionalidad**; hay que tomar la **visión del desarrollador** (qué tecnologías requiere cada servicio para existir) para entender la infra detrás
+
+#### SSL certificates → subdominios
+
+- El certificado SSL del sitio principal suele incluir **más de un dominio/subdominio** (SAN) → subdominios probablemente activos
+- Vista previa del certificado en el navegador o con herramientas online
+
+#### crt.sh (Certificate Transparency)
+
+- Los logs de Certificate Transparency (RFC 6962) registran **todos** los certificados emitidos por las CA, audit-proof, para detectar certificados falsos/maliciosos
+- Proveedores como Let's Encrypt comparten sus certificados con crt.sh
+- Buscar subdominios de un dominio:
+
+```bash
+curl -s https://crt.sh/\?q\=<dominio>\&output\=json | jq .
+```
+
+- Filtrar subdominios únicos:
+
+```bash
+curl -s https://crt.sh/\?q\=<dominio>\&output\=json | jq . | grep name | cut -d":" -f2 | grep -v "CN=" | cut -d'"' -f2 | awk '{gsub(/\\n/,"\n");}1;' | sort -u
+```
+
+#### Filtrar hosts de la propia empresa
+
+- Importante: **no podemos testear hosts de terceros sin permiso** (ej. bucket S3 de AWS) → solo hosts hosted por la empresa
+- Resolver subdominios y quedarse solo con los de la compañía:
+
+```bash
+for i in $(cat subdomainlist); do host $i | grep "has address" | grep <dominio> | cut -d" " -f1,4; done
+```
+
+#### Shodan
+
+- Busca dispositivos/sistemas permanentemente conectados (IoT): escanea puertos TCP/IP abiertos y filtra por criterios
+- Encuentra cámaras, servidores, smart home, controladores industriales, semáforos, componentes de red
+- Pasar la lista de IPs por Shodan (requiere API key):
+
+```bash
+for i in $(cat subdomainlist); do host $i | grep "has address" | grep <dominio> | cut -d" " -f4 >> ip-addresses.txt; done
+for i in $(cat ip-addresses.txt); do shodan host $i; done
+```
+
+- El output muestra: ciudad/país, organización, puertos abiertos con servicio y versión, versiones SSL, parámetros Diffie-Hellman
+- IPs interesantes quedan anotadas para **investigación activa posterior**
+
+#### DNS records (`dig any`)
+
+```bash
+dig any <dominio>
+```
+
+| Registro | Qué revela |
+|---|---|
+| A | IP del (sub)dominio |
+| MX | Servidor de correo → quién gestiona el email (si es Google, se anota y se salta) |
+| NS | Name servers → identifica el hosting provider |
+| TXT | Claves de verificación de terceros + SPF/DMARC/DKIM (origen de emails) |
+| SOA | Info del DNS primario |
+
+#### Lo que los TXT records delatan (terceros detrás)
+
+| Evidencia en TXT | Qué implica |
+|---|---|
+| `atlassian-domain-verification` | Usan Atlassian (dev/colaboración) → probar la plataforma gratis para conocerla |
+| `google-site-verification` (x3) | Gestión con Google → posibles GDrive abiertos por link |
+| `logmein-verification-code` | Gestión centralizada de acceso remoto → si se compromete (ej. reúso de password), acceso total a todos los sistemas |
+| `v=spf1 include:mailgun.org ...` | Mailgun → APIs de email, SMTP relays, webhooks → ojo a APIs testeables (IDOR, SSRF, POST/PUT) |
+| `include:spf.protection.outlook.com` | Office 365 → OneDrive, Azure blob/file storage (interesante: Azure file storage usa SMB) |
+| `MS=ms...` (INWX) | Proveedor de dominios; el valor suele parecerse al **username/ID** de la plataforma de gestión |
+| IPs en el SPF (`ip4:...`) | Rango interno expuesto |
+
+#### Lección clave
+
+Los registros DNS parecen aburridos a primera vista, pero detrás hay un **mapa de proveedores y tecnologías** que la empresa usa: cada uno es una superficie de ataque potencial y una pista de cómo está estructurada internamente.
+
+
+### Cloud Resources (4/21)
+
+#### Por qué importa
+
+- AWS, GCP y Azure son componentes esenciales hoy: las empresas quieren trabajar desde cualquier lugar y necesitan un punto central de gestión
+- Los proveedores aseguran **su** infraestructura, pero la **configuración que hacen los admins de la empresa** puede volver los recursos vulnerables
+- Empieza por los storages mal configurados: **S3 buckets (AWS)**, **blobs (Azure)**, **cloud storage (GCP)** → accesibles sin autenticación si están mal configurados
+- A menudo el storage cloud aparece en el **DNS** porque los empleados lo agregan para administrarlo más fácil
+
+#### Cómo encontrar cloud storage
+
+**1. Google Dorks**
+
+```
+intext:<empresa> inurl:amazonaws.com
+intext:<empresa> inurl:blob.core.windows.net
+```
+
+- Los resultados suelen contener PDFs, y también documentos de texto, presentaciones, código, etc.
+
+**2. Código fuente del sitio web**
+
+- El HTML suele cargar imágenes, JS o CSS desde el storage cloud (dns-prefetch/preconnect) → revela el dominio del bucket/blob
+
+**3. domain.glass**
+
+- Info de infra del dominio; de paso revela si está detrás de **Cloudflare** (medida de seguridad → anotar para la capa 2, Gateway)
+
+**4. GrayHatWarfare**
+
+- Buscador de cloud storage (AWS, Azure, GCP): descubre buckets, filtra por formato de archivo
+- Permite explorar **pasivamente** qué archivos hay dentro
+
+**5. Abreviaciones del nombre de la empresa**
+
+- Muchas compañías usan abreviaciones internas en su infra → buscar esos términos también descubre storages nuevos
+
+#### El impacto real
+
+- Errores de empleados sobrecargados/presionados pueden ser fatales: **claves SSH privadas (`id_rsa`) filtradas** en buckets públicos
+- Quien descarga la clave privada puede entrar a una o más máquinas de la empresa **sin password**
+- Lección: un solo archivo mal expuesto en la nube puede comprometer toda la red interna
+
+### Staff (5/21)
+
+#### Qué revela el personal
+
+- Identificar empleados en redes sociales muestra la infraestructura y composición de los equipos
+- Permite deducir: tecnologías, lenguajes de programación y aplicaciones que usa la empresa
+- Los posts y material compartido indican en qué está trabajando cada persona y qué considera importante
+
+#### Fuentes
+
+- **LinkedIn / Xing**: perfiles, habilidades, historial profesional
+- **Ofertas de trabajo**: un filtro de tecnologías directo de la propia empresa
+
+#### Las job posts como filtrón
+
+De una sola oferta se extrae:
+- **Lenguajes**: Java, C#, C++, Python, Ruby, PHP, Perl
+- **Bases de datos**: PostgreSQL, MySQL, Oracle
+- **Frameworks web**: Flask, Django, ASP.NET, Spring
+- **APIs REST**, Git/SVN/Perforce
+- **Atlassian Suite** (Confluence, Jira, Bitbucket) → posibles recursos accesibles
+- Docker, Kubernetes, Redis...
+
+#### El perfil del empleado
+
+- La gente muestra sus skills públicamente para conseguir contactos/trabajo → comparte qué sabe
+- Si sabemos que usan Flask/Django → buscar "Django security misconfigurations" → repositorios como OWASP Top 10 for Django
+- Las **best practices** dicen qué buscar: muchos las siguen ciegamente e incluso nombran archivos como indican las guías
+
+#### El doble filo para el empleado
+
+- Mostrar proyectos ayuda profesionalmente, pero puede revelar:
+  - **Email personal** en algún archivo
+  - **JWT hardcodeado** en la aplicación web
+
+#### Búsqueda eficiente en LinkedIn
+
+- LinkedIn filtra por: conexiones, ubicación, empresa, escuela, industria, idioma, cargo, etc.
+- **Mientras más filtros, menos resultados** → pensar primero el propósito de la búsqueda
+- Objetivo: encontrar empleados **técnicos** (dev y seguridad) → del área de seguridad se deduce qué **medidas de seguridad** tiene la empresa
