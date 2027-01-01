@@ -240,3 +240,111 @@ De una sola oferta se extrae:
 - LinkedIn filtra por: conexiones, ubicación, empresa, escuela, industria, idioma, cargo, etc.
 - **Mientras más filtros, menos resultados** → pensar primero el propósito de la búsqueda
 - Objetivo: encontrar empleados **técnicos** (dev y seguridad) → del área de seguridad se deduce qué **medidas de seguridad** tiene la empresa
+
+### FTP (6/21)
+
+#### Protocolo
+
+- Uno de los protocolos más antiguos de internet; capa de aplicación del stack TCP/IP (misma capa que HTTP/POP)
+- Usa **dos canales**:
+  - **Control**: TCP **21** → el cliente envía comandos, el servidor responde con códigos de estado
+  - **Datos**: TCP **20** → solo transmisión de datos; si la conexión se rompe, la transferencia puede **reanudarse** al restablecer contacto
+- **Activo vs pasivo**:
+  - **Activo**: el cliente abre el 21 y le dice por qué puerto local recibe la respuesta → si hay firewall delante del cliente, el servidor no puede responder (conexiones entrantes bloqueadas)
+  - **Pasivo**: el **servidor** anuncia un puerto y el **cliente** inicia el canal de datos → el firewall no bloquea (conexión sale del cliente)
+- Protocolo **en claro**: puede sniffearse si las condiciones de red lo permiten → normalmente requiere credenciales, salvo **FTP anónimo**
+
+#### TFTP (Trivial FTP)
+
+- Más simple que FTP: **sin autenticación de usuario**, sin login con password
+- Usa **UDP** en vez de TCP → protocolo no fiable, con recuperación en la capa de aplicación
+- El acceso lo limitan solo los permisos de lectura/escritura del archivo en el SO → opera solo con archivos compartidos globalmente
+- Por la falta de seguridad: **solo en redes locales protegidas**
+
+Comandos TFTP: `connect`, `get`, `put`, `quit`, `status`, `verbose` → **no tiene listado de directorios**
+
+#### vsFTPd — configuración por defecto
+
+- El servidor FTP más usado en Linux; config en `/etc/vsftpd.conf`
+- Recomendado: instalarlo en una VM y revisar la config a fondo (el archivo no incluye todas las opciones → el resto en el man)
+- Config relevante:
+
+| Setting | Descripción |
+|---|---|
+| `listen=NO` | ¿inetd o daemon standalone? |
+| `anonymous_enable=NO` | ¿login anónimo? |
+| `local_enable=YES` | ¿usuarios locales pueden loguear? |
+| `write_enable=YES` | ¿comandos de escritura (STOR, DELE, MKD...)? |
+| `ssl_enable=NO` | ¿SSL/TLS? (por defecto desactivado → tráfico en claro) |
+| `chroot_local_user=YES` | ¿encerrar usuarios locales en su home? |
+| `hide_ids=YES` | IDs mostrados como "ftp" en listados |
+| `ls_recurse_enable=YES` | ¿permitir `ls -R` recursivo? |
+
+- `/etc/ftpusers`: lista de usuarios **denegados** al FTP aunque existan en el sistema
+
+#### Dangerous settings (anonymous)
+
+| Setting | Riesgo |
+|---|---|
+| `anonymous_enable=YES` | login anónimo permitido |
+| `anon_upload_enable=YES` | anónimo puede subir archivos |
+| `anon_mkdir_write_enable=YES` | anónimo puede crear directorios |
+| `no_anon_password=YES` | no pide password siquiera |
+| `anon_root=/home/user/ftp` | raíz del anónimo |
+| `write_enable=YES` | habilita comandos de escritura |
+
+#### Login anónimo y enumeración
+
+```bash
+ftp <IP>
+# user: anonymous
+# banner 220 → suele revelar descripción y versión del servicio
+ftp> status   # overview de la sesión
+ftp> debug    # más verbosidad
+ftp> trace    # traza de paquetes
+ftp> ls -R    # listado recursivo (si ls_recurse_enable=YES)
+```
+
+- Aunque no se puedan **descargar** archivos, el **listado** solo ya genera ideas e información
+- `hide_ids=YES` oculta owner real de los archivos → evita revelar nombres de usuario locales (con usernames reales se podría brute-forcear FTP/SSH)
+- `ls_recurse_enable=YES` → mejor visión de la estructura de una vez
+
+#### Descargas y subidas
+
+```bash
+ftp> get Important\ Notes.txt          # descargar uno
+ftp> put testupload.txt               # subir uno
+
+# descargar TODO lo accesible de una vez (¡puede levantar alarmas!)
+wget -m --no-passive ftp://anonymous:anonymous@<IP>
+# crea un directorio con la IP y guarda la estructura ahí
+```
+
+- Subir archivos a un FTP sincronizado con un web server aumenta mucho la probabilidad de **reverse shell** (web shell → ejecución de comandos internos → posible escalada)
+- Los "servidores que los admins creen indescubribles" suelen tener los errores de configuración: se asume que lo interno no es accesible → hardening descuidado
+- Los **logs del FTP** también pueden ser vector de ataque → hasta RCE (vale para todos los servicios detectados en enumeración)
+
+#### Footprinting con Nmap/NSE
+
+```bash
+sudo nmap --script-updatedb                          # actualizar la DB de scripts
+find / -type f -name ftp* 2>/dev/null | grep scripts # dónde están los scripts
+
+sudo nmap -sV -p21 -sC -A <IP>
+```
+
+- Scripts FTP relevantes: `ftp-anon` (¿acceso anónimo? lista el root), `ftp-syst` (ejecuta STAT → estado y **versión** del servidor), `ftp-brute`, `ftp-bounce`, `ftp-vsftpd-backdoor`, `ftp-proftpd-backdoor`, `ftp-vuln-cve2010-4221`, `ftp-libopie`
+- `-sC` ejecuta los scripts marcados por defecto según fingerprint del servicio
+- `--script-trace`: ver en red qué comandos envía Nmap, qué puertos usa y qué responde el servidor
+
+#### Interacción con el servicio
+
+```bash
+nc -nv <IP> 21
+telnet <IP> 21
+
+# si el FTP usa TLS/SSL:
+openssl s_client -connect <IP>:21 -starttls ftp
+```
+
+- Con `openssl s_client` se ve el **certificado SSL**: hostname (ej. `master.inlanefreight.htb`), organización, OU, **email de admin** → incluso ubicaciones específicas si la empresa tiene varias sedes
